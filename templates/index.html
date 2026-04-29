@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身助手 - 肌肉锻炼指南</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">💪 健身助手</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#muscle-map">肌肉地图</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#user-profile">个人档案</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#workout-plan">锻炼计划</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <section id="muscle-map" class="mb-5">
+            <h2 class="mb-4 text-center">人体肌肉地图</h2>
+            <p class="text-center text-muted mb-4">点击身体各部位肌肉，了解详细的锻炼方法</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">前面视图</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="muscle-diagram position-relative" id="front-view">
+                                <img src="{{ url_for('static', filename='images/human-body-front.svg') }}" 
+                                     alt="人体前面视图" 
+                                     class="img-fluid"
+                                     usemap="#front-muscles"
+                                     id="front-img">
+                                <map name="front-muscles" id="front-map"></map>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">后面视图</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="muscle-diagram position-relative" id="back-view">
+                                <img src="{{ url_for('static', filename='images/human-body-back.svg') }}" 
+                                     alt="人体后面视图" 
+                                     class="img-fluid"
+                                     usemap="#back-muscles"
+                                     id="back-img">
+                                <map name="back-muscles" id="back-map"></map>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">肌肉列表</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="muscle-groups"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="user-profile" class="mb-5">
+            <h2 class="mb-4 text-center">个人身体档案</h2>
+            <p class="text-center text-muted mb-4">填写您的身体信息，获取个性化的锻炼建议</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">基本信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="profile-form">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="name" class="form-label">姓名</label>
+                                        <input type="text" class="form-control" id="name" placeholder="请输入姓名">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="age" class="form-label">年龄</label>
+                                        <input type="number" class="form-control" id="age" placeholder="请输入年龄" min="1" max="120">
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="gender" class="form-label">性别</label>
+                                        <select class="form-select" id="gender">
+                                            <option value="">请选择</option>
+                                            <option value="male">男</option>
+                                            <option value="female">女</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fitness_level" class="form-label">健身水平</label>
+                                        <select class="form-select" id="fitness_level">
+                                            <option value="">请选择</option>
+                                            <option value="beginner">初学者</option>
+                                            <option value="intermediate">中级</option>
+                                            <option value="advanced">高级</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="height" class="form-label">身高 (cm)</label>
+                                        <input type="number" class="form-control" id="height" placeholder="请输入身高" min="50" max="250" step="0.1">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="weight" class="form-label">体重 (kg)</label>
+                                        <input type="number" class="form-control" id="weight" placeholder="请输入体重" min="20" max="300" step="0.1">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="goals" class="form-label">健身目标</label>
+                                    <select class="form-select" id="goals">
+                                        <option value="">请选择</option>
+                                        <option value="weight_loss">减脂</option>
+                                        <option value="muscle_gain">增肌</option>
+                                        <option value="strength">力量提升</option>
+                                        <option value="endurance">耐力提升</option>
+                                        <option value="flexibility">柔韧性提升</option>
+                                        <option value="general_fitness">综合健身</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="workout_frequency" class="form-label">期望锻炼频率</label>
+                                    <select class="form-select" id="workout_frequency">
+                                        <option value="">请选择</option>
+                                        <option value="1-2">每周1-2次</option>
+                                        <option value="3-4">每周3-4次</option>
+                                        <option value="5-6">每周5-6次</option>
+                                        <option value="7">每天</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="available_equipment" class="form-label">可用器材</label>
+                                    <textarea class="form-control" id="available_equipment" rows="2" placeholder="例如：哑铃、杠铃、跑步机、瑜伽垫等"></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="health_conditions" class="form-label">健康状况/限制</label>
+                                    <textarea class="form-control" id="health_conditions" rows="2" placeholder="例如：膝盖有伤、高血压等（如无请留空）"></textarea>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg">保存档案</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workout-plan" class="mb-5">
+            <h2 class="mb-4 text-center">个性化锻炼计划</h2>
+            <p class="text-center text-muted mb-4">基于您的身体档案，AI将为您生成专属锻炼计划</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">锻炼计划</h5>
+                                <button id="generate-plan-btn" class="btn btn-dark btn-sm">
+                                    🤖 生成计划
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="plan-loading" class="text-center py-5" style="display: none;">
+                                <div class="spinner-border text-primary" role="status"></div>
+                                <p class="mt-3 text-muted">正在为您生成个性化锻炼计划...</p>
+                            </div>
+                            <div id="plan-result" class="markdown-content">
+                                <div class="alert alert-info">
+                                    <h6>说明</h6>
+                                    <p class="mb-0">请先填写上方的个人身体档案，然后点击"生成计划"按钮，AI将为您生成专属的个性化锻炼计划。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal fade" id="muscleModal" tabindex="-1" aria-labelledby="muscleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="muscleModalLabel">肌肉详情</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="muscle-info"></div>
+                    <hr>
+                    <h5 class="mb-3">相关锻炼动作</h5>
+                    <div id="exercises-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-0">© 2024 健身助手 - 让健身更科学、更有效</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

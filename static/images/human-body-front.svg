@@ -1,0 +1,68 @@
+<svg width="400" height="600" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="skinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FFE4C4;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#FFDAB9;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="muscleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:0.8" />
+            <stop offset="100%" style="stop-color:#EE5A5A;stop-opacity:0.8" />
+        </linearGradient>
+    </defs>
+    
+    <ellipse cx="200" cy="80" rx="35" ry="40" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1"/>
+    
+    <circle cx="185" cy="75" r="4" fill="#333"/>
+    <circle cx="215" cy="75" r="4" fill="#333"/>
+    <path d="M 195 90 Q 200 95 205 90" stroke="#D4A574" stroke-width="2" fill="none"/>
+    
+    <rect x="185" y="115" width="30" height="15" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1"/>
+    
+    <path d="M 160 130 Q 140 150 130 180 Q 120 220 130 280 Q 140 320 160 340" 
+          fill="none" stroke="#D4A574" stroke-width="1"/>
+    <path d="M 240 130 Q 260 150 270 180 Q 280 220 270 280 Q 260 320 240 340" 
+          fill="none" stroke="#D4A574" stroke-width="1"/>
+    
+    <ellipse cx="190" cy="155" rx="30" ry="25" fill="url(#muscleGradient)" opacity="0.6"/>
+    <ellipse cx="210" cy="155" rx="30" ry="25" fill="url(#muscleGradient)" opacity="0.6"/>
+    <text x="200" y="160" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">胸大肌</text>
+    
+    <ellipse cx="150" cy="145" rx="20" ry="15" fill="url(#muscleGradient)" opacity="0.5"/>
+    <ellipse cx="250" cy="145" rx="20" ry="15" fill="url(#muscleGradient)" opacity="0.5"/>
+    <text x="150" y="148" text-anchor="middle" font-size="8" fill="#333" font-weight="bold">三角肌</text>
+    <text x="250" y="148" text-anchor="middle" font-size="8" fill="#333" font-weight="bold">三角肌</text>
+    
+    <ellipse cx="135" cy="230" rx="12" ry="30" fill="url(#muscleGradient)" opacity="0.5"/>
+    <ellipse cx="265" cy="230" rx="12" ry="30" fill="url(#muscleGradient)" opacity="0.5"/>
+    <text x="135" y="233" text-anchor="middle" font-size="8" fill="#333" font-weight="bold">肱二头肌</text>
+    <text x="265" y="233" text-anchor="middle" font-size="8" fill="#333" font-weight="bold">肱二头肌</text>
+    
+    <ellipse cx="200" cy="250" rx="35" ry="30" fill="url(#muscleGradient)" opacity="0.5"/>
+    <text x="200" y="253" text-anchor="middle" font-size="10" fill="#333" font-weight="bold">腹肌</text>
+    
+    <rect x="165" y="130" width="70" height="210" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1" rx="5"/>
+    
+    <rect x="165" y="340" width="35" height="160" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    <rect x="200" y="340" width="35" height="160" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    
+    <ellipse cx="182" cy="420" rx="18" ry="40" fill="url(#muscleGradient)" opacity="0.5"/>
+    <ellipse cx="218" cy="420" rx="18" ry="40" fill="url(#muscleGradient)" opacity="0.5"/>
+    <text x="182" y="423" text-anchor="middle" font-size="8" fill="#333" font-weight="bold">股四头肌</text>
+    <text x="218" y="423" text-anchor="middle" font-size="8" fill="#333" font-weight="bold">股四头肌</text>
+    
+    <ellipse cx="180" cy="520" rx="10" ry="25" fill="url(#muscleGradient)" opacity="0.5"/>
+    <ellipse cx="220" cy="520" rx="10" ry="25" fill="url(#muscleGradient)" opacity="0.5"/>
+    <text x="180" y="523" text-anchor="middle" font-size="7" fill="#333" font-weight="bold">小腿肌</text>
+    <text x="220" y="523" text-anchor="middle" font-size="7" fill="#333" font-weight="bold">小腿肌</text>
+    
+    <ellipse cx="180" cy="560" rx="20" ry="10" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1"/>
+    <ellipse cx="220" cy="560" rx="20" ry="10" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1"/>
+    
+    <rect x="130" y="160" width="15" height="120" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    <rect x="255" y="160" width="15" height="120" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    
+    <ellipse cx="137" cy="295" rx="12" ry="15" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1"/>
+    <ellipse cx="263" cy="295" rx="12" ry="15" fill="url(#skinGradient)" stroke="#D4A574" stroke-width="1"/>
+    
+    <text x="200" y="590" text-anchor="middle" font-size="10" fill="#666">前面视图 - 点击肌肉查看详情</text>
+</svg>
