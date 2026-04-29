@@ -19,7 +19,7 @@ async function loadMuscles() {
         if (response.ok) {
             muscles = await response.json();
             renderMuscleGroups();
-            createMuscleHotspots();
+            initMuscleClickHandlers();
         } else {
             console.error('Failed to load muscles');
         }
@@ -60,59 +60,38 @@ function renderMuscleGroups() {
     });
 }
 
-function createMuscleHotspots() {
-    const frontMap = document.getElementById('front-map');
-    const backMap = document.getElementById('back-map');
+function initMuscleClickHandlers() {
+    const muscleAreas = document.querySelectorAll('.muscle-area');
     
-    const frontHotspots = [
-        { muscle: '胸大肌', coords: '280,150,320,200', shape: 'rect' },
-        { muscle: '三角肌', coords: '240,140,280,170', shape: 'rect' },
-        { muscle: '肱二头肌', coords: '200,200,220,260', shape: 'rect' },
-        { muscle: '腹肌', coords: '280,220,320,280', shape: 'rect' },
-        { muscle: '股四头肌', coords: '260,350,300,430', shape: 'rect' },
-        { muscle: '小腿肌', coords: '280,450,300,500', shape: 'rect' }
-    ];
-    
-    const backHotspots = [
-        { muscle: '背阔肌', coords: '280,250,320,300', shape: 'rect' },
-        { muscle: '三角肌', coords: '240,140,280,170', shape: 'rect' },
-        { muscle: '肱三头肌', coords: '200,260,220,320', shape: 'rect' },
-        { muscle: '臀大肌', coords: '280,310,320,350', shape: 'rect' },
-        { muscle: '腘绳肌', coords: '300,350,340,430', shape: 'rect' },
-        { muscle: '小腿肌', coords: '280,450,300,500', shape: 'rect' }
-    ];
-    
-    frontHotspots.forEach(hotspot => {
-        const muscle = muscles.find(m => m.name === hotspot.muscle);
-        if (muscle) {
-            const area = document.createElement('area');
-            area.shape = hotspot.shape;
-            area.coords = hotspot.coords;
-            area.title = muscle.name;
-            area.style.cursor = 'pointer';
-            area.addEventListener('click', (e) => {
-                e.preventDefault();
-                showMuscleDetail(muscle.id);
-            });
-            frontMap.appendChild(area);
-        }
+    muscleAreas.forEach(area => {
+        area.addEventListener('click', function(e) {
+            e.preventDefault();
+            const muscleName = this.getAttribute('data-muscle-name');
+            if (muscleName) {
+                const muscle = muscles.find(m => m.name === muscleName);
+                if (muscle) {
+                    showMuscleDetail(muscle.id);
+                } else {
+                    console.warn(`Muscle not found: ${muscleName}`);
+                    showToast(`未找到肌肉数据: ${muscleName}`, 'info');
+                }
+            }
+        });
+        
+        area.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.02)';
+            this.style.filter = 'brightness(1.15)';
+            this.style.opacity = '0.95';
+        });
+        
+        area.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+            this.style.filter = 'brightness(1)';
+            this.style.opacity = '';
+        });
     });
     
-    backHotspots.forEach(hotspot => {
-        const muscle = muscles.find(m => m.name === hotspot.muscle);
-        if (muscle) {
-            const area = document.createElement('area');
-            area.shape = hotspot.shape;
-            area.coords = hotspot.coords;
-            area.title = muscle.name;
-            area.style.cursor = 'pointer';
-            area.addEventListener('click', (e) => {
-                e.preventDefault();
-                showMuscleDetail(muscle.id);
-            });
-            backMap.appendChild(area);
-        }
-    });
+    console.log(`Initialized ${muscleAreas.length} muscle click handlers`);
 }
 
 async function showMuscleDetail(muscleId) {
