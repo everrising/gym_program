@@ -361,9 +361,14 @@ class MuscleScraper:
                 if not exercise:
                     exercise = Exercise(muscle_id=muscle.id, **exercise_data)
                     db.session.add(exercise)
+                else:
+                    if exercise_data.get('video_url') and not exercise.video_url:
+                        exercise.video_url = exercise_data['video_url']
+                    if exercise_data.get('source_url') and not exercise.source_url:
+                        exercise.source_url = exercise_data['source_url']
         
         db.session.commit()
-        print(f"Added {len(exercises_data)} exercises to database")
+        print(f"Added/Updated {len(exercises_data)} exercises to database")
         return exercises_data
     
     def run_full_scrape(self):

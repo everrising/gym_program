@@ -2,6 +2,7 @@ let muscles = [];
 let currentMuscle = null;
 const muscleModal = new bootstrap.Modal(document.getElementById('muscleModal'));
 const workoutLogModal = new bootstrap.Modal(document.getElementById('workoutLogModal'));
+const videoModal = new bootstrap.Modal(document.getElementById('videoModal'));
 
 document.addEventListener('DOMContentLoaded', function() {
     loadMuscles();
@@ -9,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadUserProfile();
     loadWorkoutLogs();
     setDefaultDate();
+    initVideoModal();
 });
 
 function initEventListeners() {
@@ -16,6 +18,23 @@ function initEventListeners() {
     document.getElementById('generate-plan-btn').addEventListener('click', generateWorkoutPlan);
     document.getElementById('workout-log-form').addEventListener('submit', submitWorkoutLog);
     document.getElementById('refresh-logs-btn').addEventListener('click', loadWorkoutLogs);
+}
+
+function initVideoModal() {
+    const videoModalEl = document.getElementById('videoModal');
+    videoModalEl.addEventListener('hidden.bs.modal', function () {
+        const videoContainer = document.getElementById('video-container');
+        videoContainer.innerHTML = '';
+    });
+}
+
+function playVideo(videoUrl, exerciseName) {
+    const videoTitle = document.getElementById('video-title');
+    const videoContainer = document.getElementById('video-container');
+    
+    videoTitle.textContent = exerciseName + ' - 教学视频';
+    videoContainer.innerHTML = getVideoEmbed(videoUrl, true);
+    videoModal.show();
 }
 
 async function loadMuscles() {
@@ -154,11 +173,13 @@ function renderMuscleModal(data) {
                 </div>
                 <div class="card-body">
                     ${exercise.video_url ? `
-                        <div class="video-container mb-3">
-                            <h6 class="mb-2"><i class="bi bi-play-circle"></i> 教学视频</h6>
-                            <div class="ratio ratio-16x9">
-                                ${getVideoEmbed(exercise.video_url)}
-                            </div>
+                        <div class="video-button-container mb-3">
+                            <button class="btn btn-outline-danger btn-lg w-100 video-play-btn" 
+                                    onclick="playVideo('${exercise.video_url}', '${exercise.name}')">
+                                <i class="bi bi-play-circle-fill me-2"></i>
+                                🎬 观看教学视频
+                                <span class="badge bg-danger ms-2">NEW</span>
+                            </button>
                         </div>
                     ` : ''}
                     
