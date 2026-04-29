@@ -119,6 +119,7 @@ class MuscleScraper:
                 'description': '杠铃卧推是发展胸大肌最经典的复合动作之一。',
                 'steps': '1. 仰卧在卧推凳上，双脚平稳踩地\n2. 双手握距略宽于肩，正握杠铃\n3. 将杠铃从架上取出，手臂伸直在胸部正上方\n4. 控制杠铃缓慢下降至胸部中上部\n5. 用力推起杠铃回到起始位置',
                 'tips': '保持肩胛骨收紧，背部自然弓起，不要耸肩',
+                'video_url': 'https://www.youtube.com/watch?v=vthMCtgVtFw',
                 'source_url': 'https://www.bodybuilding.com/exercises/barbell-bench-press-medium-grip'
             },
             {
@@ -130,6 +131,7 @@ class MuscleScraper:
                 'description': '上斜哑铃飞鸟主要针对胸大肌上部。',
                 'steps': '1. 调整上斜凳至30-45度角\n2. 仰卧凳上，双手持哑铃于身体两侧\n3. 手臂微曲，将哑铃举至胸部正上方\n4. 控制哑铃向两侧下降，感受胸肌拉伸\n5. 收缩胸肌将哑铃回到起始位置',
                 'tips': '保持肘关节角度不变，不要锁死手臂',
+                'video_url': 'https://www.youtube.com/watch?v=2L2yz5R5qBc',
                 'source_url': 'https://www.bodybuilding.com/exercises/incline-dumbbell-flyes'
             },
             {
@@ -141,6 +143,7 @@ class MuscleScraper:
                 'description': '引体向上是发展背部宽度最有效的动作之一。',
                 'steps': '1. 双手宽握单杠，身体悬空\n2. 收缩背阔肌将身体拉至下巴过杠\n3. 控制身体缓慢下降回到起始位置',
                 'tips': '不要摆动身体，保持核心收紧',
+                'video_url': 'https://www.youtube.com/watch?v=eGo4IYlbE5g',
                 'source_url': 'https://www.bodybuilding.com/exercises/pullups'
             },
             {
@@ -152,6 +155,7 @@ class MuscleScraper:
                 'description': '杠铃划船是发展背部厚度的经典复合动作。',
                 'steps': '1. 双脚与肩同宽站立，膝关节微曲\n2. 背部挺直，俯身至约45度\n3. 双手正握杠铃，手臂自然下垂\n4. 将杠铃拉至下腹部，收缩肩胛骨\n5. 控制杠铃缓慢下降回到起始位置',
                 'tips': '保持背部挺直，不要圆背',
+                'video_url': 'https://www.youtube.com/watch?v=4vZRxGkFZ00',
                 'source_url': 'https://www.bodybuilding.com/exercises/barbell-row'
             },
             {
@@ -163,6 +167,7 @@ class MuscleScraper:
                 'description': '哑铃侧平举主要发展三角肌中束，增加肩宽。',
                 'steps': '1. 站立，双手持哑铃于身体两侧\n2. 手臂微曲，将哑铃向两侧举起至与肩同高\n3. 控制哑铃缓慢下降回到起始位置',
                 'tips': '不要借力摆动，保持动作控制',
+                'video_url': 'https://www.youtube.com/watch?v=3VcKaXpzqRo',
                 'source_url': 'https://www.bodybuilding.com/exercises/dumbbell-lateral-raise'
             },
             {
@@ -174,6 +179,7 @@ class MuscleScraper:
                 'description': '杠铃推举是发展肩部力量最有效的复合动作之一。',
                 'steps': '1. 站立，双脚与肩同宽\n2. 杠铃置于锁骨位置，正握\n3. 将杠铃推至头顶，手臂伸直\n4. 控制杠铃缓慢下降回到起始位置',
                 'tips': '保持核心收紧，不要过度后仰',
+                'video_url': 'https://www.youtube.com/watch?v=_RDQD94g57s',
                 'source_url': 'https://www.bodybuilding.com/exercises/barbell-military-press'
             },
             {
@@ -185,6 +191,7 @@ class MuscleScraper:
                 'description': '杠铃弯举是发展肱二头肌最经典的孤立动作。',
                 'steps': '1. 站立，双手反握杠铃，与肩同宽\n2. 上臂紧贴身体两侧，前臂自然下垂\n3. 收缩肱二头肌将杠铃弯举至肩部\n4. 控制杠铃缓慢下降回到起始位置',
                 'tips': '不要摆动身体借力，保持上臂固定',
+                'video_url': 'https://www.youtube.com/watch?v=ykJmrZ5v0Oo',
                 'source_url': 'https://www.bodybuilding.com/exercises/barbell-curl'
             },
             {
@@ -196,6 +203,7 @@ class MuscleScraper:
                 'description': '锤式弯举同时发展肱二头肌和肱肌。',
                 'steps': '1. 站立，双手持哑铃，掌心相对\n2. 上臂紧贴身体两侧\n3. 将哑铃弯举至肩部\n4. 控制哑铃缓慢下降回到起始位置',
                 'tips': '保持掌心相对，不要转动手腕',
+                'video_url': 'https://www.youtube.com/watch?v=zC3921rW55Q',
                 'source_url': 'https://www.bodybuilding.com/exercises/hammer-curls'
             },
             {
@@ -207,6 +215,7 @@ class MuscleScraper:
                 'description': '绳索下压是发展肱三头肌最常见的孤立动作。',
                 'steps': '1. 面对高位下拉器，双手握住绳索\n2. 上臂紧贴身体两侧，肘关节弯曲90度\n3. 收缩肱三头肌将绳索向下压至手臂伸直\n4. 控制绳索缓慢回到起始位置',
                 'tips': '保持上臂固定，不要前后移动',
+                'video_url': 'https://www.youtube.com/watch?v=v75Qj6x9Xv4',
                 'source_url': 'https://www.bodybuilding.com/exercises/triceps-pushdown'
             },
             {
@@ -218,6 +227,7 @@ class MuscleScraper:
                 'description': '窄距卧推是发展肱三头肌力量的复合动作。',
                 'steps': '1. 仰卧在卧推凳上，双手窄握杠铃\n2. 将杠铃从架上取出，手臂伸直\n3. 控制杠铃缓慢下降至胸部中下部\n4. 用力推起杠铃回到起始位置',
                 'tips': '双手握距约与肩同宽或更窄',
+                'video_url': 'https://www.youtube.com/watch?v=8Xj3H27d9rE',
                 'source_url': 'https://www.bodybuilding.com/exercises/close-grip-barbell-bench-press'
             },
             {
@@ -229,6 +239,7 @@ class MuscleScraper:
                 'description': '卷腹是锻炼腹肌最基础的动作之一。',
                 'steps': '1. 仰卧在地上，双膝弯曲，双脚平放\n2. 双手交叉于胸前或置于头后\n3. 收缩腹肌将上背部抬离地面\n4. 缓慢下降回到起始位置',
                 'tips': '不要拉扯颈部，保持动作控制',
+                'video_url': 'https://www.youtube.com/watch?v=Xyd_fa5zoEU',
                 'source_url': 'https://www.bodybuilding.com/exercises/crunch'
             },
             {
@@ -240,6 +251,7 @@ class MuscleScraper:
                 'description': '平板支撑是核心稳定性训练的经典动作。',
                 'steps': '1. 俯卧，前臂和脚尖支撑身体\n2. 身体成一条直线，从头部到脚跟\n3. 收紧核心，保持这个姿势',
                 'tips': '不要塌腰或翘臀，保持呼吸均匀',
+                'video_url': 'https://www.youtube.com/watch?v=6t0UASzK5h8',
                 'source_url': 'https://www.bodybuilding.com/exercises/plank'
             },
             {
@@ -251,6 +263,7 @@ class MuscleScraper:
                 'description': '杠铃深蹲是发展腿部力量和全身力量的王者动作。',
                 'steps': '1. 将杠铃置于斜方肌上，双手握杠\n2. 双脚与肩同宽，脚尖略外旋\n3. 屈髋屈膝，缓慢下蹲至大腿与地面平行\n4. 用力站起回到起始位置',
                 'tips': '保持背部挺直，膝盖与脚尖方向一致',
+                'video_url': 'https://www.youtube.com/watch?v=dyX4Oh6y5fA',
                 'source_url': 'https://www.bodybuilding.com/exercises/barbell-squat'
             },
             {
@@ -262,6 +275,7 @@ class MuscleScraper:
                 'description': '腿举是发展腿部力量的器械动作，对腰部压力较小。',
                 'steps': '1. 坐在腿举机上，背部贴紧靠背\n2. 双脚平放于踏板，与肩同宽\n3. 释放安全锁，控制重量缓慢下降\n4. 用力推起踏板回到起始位置',
                 'tips': '膝盖不要完全锁死，保持微曲',
+                'video_url': 'https://www.youtube.com/watch?v=IZxyjW76tP4',
                 'source_url': 'https://www.bodybuilding.com/exercises/leg-press'
             },
             {
@@ -273,6 +287,7 @@ class MuscleScraper:
                 'description': '硬拉是发展全身力量的最佳复合动作之一，主要刺激腘绳肌和臀部。',
                 'steps': '1. 双脚与髋同宽站立，杠铃置于脚中部\n2. 屈髋屈膝，双手正握杠铃\n3. 背部挺直，用力将杠铃拉起至站立\n4. 控制杠铃缓慢下降回到地面',
                 'tips': '保持背部挺直，不要圆背',
+                'video_url': 'https://www.youtube.com/watch?v=XxWcirHIwVo',
                 'source_url': 'https://www.bodybuilding.com/exercises/deadlift'
             },
             {
@@ -284,6 +299,7 @@ class MuscleScraper:
                 'description': '罗马尼亚硬拉是专门针对腘绳肌的动作。',
                 'steps': '1. 站立，双手持杠铃于大腿前侧\n2. 保持膝关节微曲，缓慢屈髋向前\n3. 感受腘绳肌拉伸，直到杠铃接近地面\n4. 收缩腘绳肌和臀部回到起始位置',
                 'tips': '保持背部挺直，感受腘绳肌的拉伸',
+                'video_url': 'https://www.youtube.com/watch?v=uXuwO7j5Vkc',
                 'source_url': 'https://www.bodybuilding.com/exercises/romanian-deadlift'
             },
             {
@@ -295,6 +311,7 @@ class MuscleScraper:
                 'description': '臀推是发展臀大肌最有效的动作之一。',
                 'steps': '1. 上背部靠在卧推凳上，双脚平放地面\n2. 杠铃置于髋部，可垫软垫\n3. 臀部下沉靠近地面\n4. 收缩臀肌将髋部推至最高\n5. 控制臀部缓慢下降回到起始位置',
                 'tips': '在最高点收缩臀部保持1-2秒',
+                'video_url': 'https://www.youtube.com/watch?v=731a4_r3QdY',
                 'source_url': 'https://www.bodybuilding.com/exercises/hip-thrust'
             },
             {
@@ -306,6 +323,7 @@ class MuscleScraper:
                 'description': '箭步蹲同时发展腿部和臀部力量，提高平衡能力。',
                 'steps': '1. 站立，双手可持哑铃\n2. 向前迈出一大步\n3. 下蹲至前腿大腿与地面平行\n4. 用力站起回到起始位置\n5. 换腿重复',
                 'tips': '保持身体直立，前膝不要超过脚尖',
+                'video_url': 'https://www.youtube.com/watch?v=D7KaRcUTQeE',
                 'source_url': 'https://www.bodybuilding.com/exercises/dumbbell-lunge'
             },
             {
@@ -317,6 +335,7 @@ class MuscleScraper:
                 'description': '站姿提踵是发展小腿肌肉最经典的动作。',
                 'steps': '1. 前脚掌站在台阶或提踵机上\n2. 脚跟下沉至最低位置，感受拉伸\n3. 收缩小腿肌将脚跟提至最高\n4. 控制脚跟缓慢下降回到起始位置',
                 'tips': '在最高点收缩保持1-2秒',
+                'video_url': 'https://www.youtube.com/watch?v=dR2qJd97tC4',
                 'source_url': 'https://www.bodybuilding.com/exercises/standing-calf-raises'
             },
             {
@@ -328,6 +347,7 @@ class MuscleScraper:
                 'description': '坐姿提踵主要发展比目鱼肌。',
                 'steps': '1. 坐在提踵机上，前脚掌置于踏板\n2. 释放安全锁，脚跟下沉至最低\n3. 收缩小腿肌将脚跟提至最高\n4. 控制脚跟缓慢下降回到起始位置',
                 'tips': '保持坐姿稳定，不要借力',
+                'video_url': 'https://www.youtube.com/watch?v=2xJ4Ig9a5iY',
                 'source_url': 'https://www.bodybuilding.com/exercises/seated-calf-raise'
             }
         ]
@@ -341,9 +361,14 @@ class MuscleScraper:
                 if not exercise:
                     exercise = Exercise(muscle_id=muscle.id, **exercise_data)
                     db.session.add(exercise)
+                else:
+                    if exercise_data.get('video_url') and not exercise.video_url:
+                        exercise.video_url = exercise_data['video_url']
+                    if exercise_data.get('source_url') and not exercise.source_url:
+                        exercise.source_url = exercise_data['source_url']
         
         db.session.commit()
-        print(f"Added {len(exercises_data)} exercises to database")
+        print(f"Added/Updated {len(exercises_data)} exercises to database")
         return exercises_data
     
     def run_full_scrape(self):
