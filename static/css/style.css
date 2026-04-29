@@ -264,3 +264,66 @@ section {
     width: 3rem;
     height: 3rem;
 }
+
+.video-container {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.video-container .ratio {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.video-container iframe {
+    border: none;
+}
+
+.workout-log-card {
+    border-left: 4px solid #198754;
+}
+
+.workout-log-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: none;
+}
+
+.workout-log-card .card-body {
+    padding: 15px;
+}
+
+.workout-log-card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+#workoutLogModal .modal-header {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+}
+
+#workoutLogModal .form-label {
+    color: #2c3e50;
+}
+
+#workoutLogModal textarea {
+    resize: vertical;
+}
+
+.video-container h6 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+    .workout-log-card .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .workout-log-card .card-header > div:last-child {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
