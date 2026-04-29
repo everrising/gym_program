@@ -43,12 +43,7 @@
                         </div>
                         <div class="card-body p-0">
                             <div class="muscle-diagram position-relative" id="front-view">
-                                <img src="{{ url_for('static', filename='images/human-body-front.svg') }}" 
-                                     alt="人体前面视图" 
-                                     class="img-fluid"
-                                     usemap="#front-muscles"
-                                     id="front-img">
-                                <map name="front-muscles" id="front-map"></map>
+                                {% include 'images/human-body-front.svg' %}
                             </div>
                         </div>
                     </div>
@@ -61,12 +56,7 @@
                         </div>
                         <div class="card-body p-0">
                             <div class="muscle-diagram position-relative" id="back-view">
-                                <img src="{{ url_for('static', filename='images/human-body-back.svg') }}" 
-                                     alt="人体后面视图" 
-                                     class="img-fluid"
-                                     usemap="#back-muscles"
-                                     id="back-img">
-                                <map name="back-muscles" id="back-map"></map>
+                                {% include 'images/human-body-back.svg' %}
                             </div>
                         </div>
                     </div>
