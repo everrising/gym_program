@@ -1,16 +1,21 @@
 let muscles = [];
 let currentMuscle = null;
 const muscleModal = new bootstrap.Modal(document.getElementById('muscleModal'));
+const workoutLogModal = new bootstrap.Modal(document.getElementById('workoutLogModal'));
 
 document.addEventListener('DOMContentLoaded', function() {
     loadMuscles();
     initEventListeners();
     loadUserProfile();
+    loadWorkoutLogs();
+    setDefaultDate();
 });
 
 function initEventListeners() {
     document.getElementById('profile-form').addEventListener('submit', saveUserProfile);
     document.getElementById('generate-plan-btn').addEventListener('click', generateWorkoutPlan);
+    document.getElementById('workout-log-form').addEventListener('submit', submitWorkoutLog);
+    document.getElementById('refresh-logs-btn').addEventListener('click', loadWorkoutLogs);
 }
 
 async function loadMuscles() {
@@ -137,7 +142,7 @@ function renderMuscleModal(data) {
         exercisesList.innerHTML = '<p class="text-muted">暂无相关锻炼动作</p>';
     } else {
         exercisesList.innerHTML = data.exercises.map(exercise => `
-            <div class="card exercise-card">
+            <div class="card exercise-card" id="exercise-${exercise.id}">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
                         <strong>${exercise.name}</strong>
@@ -148,6 +153,15 @@ function renderMuscleModal(data) {
                     </span>
                 </div>
                 <div class="card-body">
+                    ${exercise.video_url ? `
+                        <div class="video-container mb-3">
+                            <h6 class="mb-2"><i class="bi bi-play-circle"></i> 教学视频</h6>
+                            <div class="ratio ratio-16x9">
+                                ${getVideoEmbed(exercise.video_url)}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
                     ${exercise.description ? `<p class="card-text">${exercise.description}</p>` : ''}
                     
                     ${exercise.equipment ? `
@@ -183,6 +197,24 @@ function renderMuscleModal(data) {
             </div>
         `).join('');
     }
+}
+
+function getVideoEmbed(videoUrl) {
+    if (!videoUrl) return '';
+    
+    const youtubeMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+    if (youtubeMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${youtubeMatch[1]}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    
+    const bilibiliMatch = videoUrl.match(/bilibili\.com\/video\/(BV[a-zA-Z0-9]+)/);
+    if (bilibiliMatch) {
+        return `<iframe src="//player.bilibili.com/player.html?bvid=${bilibiliMatch[1]}&page=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>`;
+    }
+    
+    return `<a href="${videoUrl}" target="_blank" class="btn btn-outline-primary">
+        <i class="bi bi-play-circle"></i> 观看教学视频
+    </a>`;
 }
 
 function getDifficultyText(difficulty) {
@@ -335,4 +367,142 @@ function showToast(message, type = 'info') {
     setTimeout(() => {
         toastContainer.remove();
     }, 5000);
+}
+
+function setDefaultDate() {
+    const today = new Date();
+    const dateStr = today.toISOString().split('T')[0];
+    document.getElementById('log-date').value = dateStr;
+}
+
+async function submitWorkoutLog(event) {
+    event.preventDefault();
+    
+    const formData = {
+        date: document.getElementById('log-date').value,
+        workout_plan: document.getElementById('log-workout-plan').value,
+        exercises_completed: document.getElementById('log-exercises-completed').value || null,
+        duration_minutes: document.getElementById('log-duration').value ? parseInt(document.getElementById('log-duration').value) : null,
+        calories_burned: document.getElementById('log-calories').value ? parseInt(document.getElementById('log-calories').value) : null,
+        notes: document.getElementById('log-notes').value || null
+    };
+    
+    try {
+        const response = await fetch('/api/workout/logs', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showToast('打卡成功！💪', 'success');
+            workoutLogModal.hide();
+            document.getElementById('workout-log-form').reset();
+            setDefaultDate();
+            loadWorkoutLogs();
+        } else {
+            const errorData = await response.json();
+            showToast(errorData.error || '打卡失败，请重试', 'error');
+        }
+    } catch (error) {
+        console.error('Error submitting workout log:', error);
+        showToast('打卡失败，请重试', 'error');
+    }
+}
+
+async function loadWorkoutLogs() {
+    try {
+        const response = await fetch('/api/workout/logs');
+        if (response.ok) {
+            const logs = await response.json();
+            renderWorkoutLogs(logs);
+        } else {
+            console.error('Failed to load workout logs');
+        }
+    } catch (error) {
+        console.error('Error loading workout logs:', error);
+    }
+}
+
+function renderWorkoutLogs(logs) {
+    const container = document.getElementById('workout-logs-container');
+    
+    if (logs.length === 0) {
+        container.innerHTML = `
+            <div class="alert alert-info text-center">
+                暂无打卡记录，点击"今日打卡"开始记录您的锻炼！
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = logs.map(log => `
+        <div class="card workout-log-card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>📅 ${formatDate(log.date)}</strong>
+                </div>
+                <div class="d-flex gap-2">
+                    ${log.duration_minutes ? `<span class="badge bg-secondary">⏱️ ${log.duration_minutes}分钟</span>` : ''}
+                    ${log.calories_burned ? `<span class="badge bg-warning text-dark">🔥 ${log.calories_burned}卡路里</span>` : ''}
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteWorkoutLog(${log.id})">
+                        删除
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>锻炼计划：</strong>
+                    <p class="mb-1">${log.workout_plan}</p>
+                </div>
+                ${log.exercises_completed ? `
+                    <div class="mb-2">
+                        <strong>完成的动作：</strong>
+                        <p class="mb-1 text-muted">${log.exercises_completed}</p>
+                    </div>
+                ` : ''}
+                ${log.notes ? `
+                    <div>
+                        <strong>备注：</strong>
+                        <p class="mb-0 text-muted">${log.notes}</p>
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const weekDay = weekDays[date.getDay()];
+    return `${year}年${month}月${day}日 ${weekDay}`;
+}
+
+async function deleteWorkoutLog(logId) {
+    if (!confirm('确定要删除这条打卡记录吗？')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/workout/logs/${logId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showToast('记录已删除', 'success');
+            loadWorkoutLogs();
+        } else {
+            showToast('删除失败，请重试', 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting workout log:', error);
+        showToast('删除失败，请重试', 'error');
+    }
 }

@@ -25,6 +25,9 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#workout-plan">锻炼计划</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#workout-history">打卡记录</a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -185,9 +188,14 @@
                         <div class="card-header bg-warning text-dark">
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">锻炼计划</h5>
-                                <button id="generate-plan-btn" class="btn btn-dark btn-sm">
-                                    🤖 生成计划
-                                </button>
+                                <div class="d-flex gap-2">
+                                    <button id="log-workout-btn" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#workoutLogModal">
+                                        📝 今日打卡
+                                    </button>
+                                    <button id="generate-plan-btn" class="btn btn-dark btn-sm">
+                                        🤖 生成计划
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
@@ -199,6 +207,33 @@
                                 <div class="alert alert-info">
                                     <h6>说明</h6>
                                     <p class="mb-0">请先填写上方的个人身体档案，然后点击"生成计划"按钮，AI将为您生成专属的个性化锻炼计划。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workout-history" class="mb-5">
+            <h2 class="mb-4 text-center">锻炼打卡记录</h2>
+            <p class="text-center text-muted mb-4">查看您的锻炼历史和打卡记录</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">打卡历史</h5>
+                                <button id="refresh-logs-btn" class="btn btn-light btn-sm">
+                                    🔄 刷新
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="workout-logs-container">
+                                <div class="alert alert-info text-center">
+                                    暂无打卡记录，点击"今日打卡"开始记录您的锻炼！
                                 </div>
                             </div>
                         </div>
@@ -220,6 +255,57 @@
                     <hr>
                     <h5 class="mb-3">相关锻炼动作</h5>
                     <div id="exercises-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="workoutLogModal" tabindex="-1" aria-labelledby="workoutLogModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="workoutLogModalLabel">📝 今日健身打卡</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="workout-log-form">
+                        <div class="mb-3">
+                            <label for="log-date" class="form-label">日期</label>
+                            <input type="date" class="form-control" id="log-date" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="log-workout-plan" class="form-label">今日锻炼计划 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="log-workout-plan" rows="3" required placeholder="例如：胸部训练 - 杠铃卧推4组、上斜哑铃飞鸟3组..."></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="log-duration" class="form-label">锻炼时长 (分钟)</label>
+                                <input type="number" class="form-control" id="log-duration" min="1" placeholder="例如：60">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="log-calories" class="form-label">消耗卡路里</label>
+                                <input type="number" class="form-control" id="log-calories" min="0" placeholder="例如：300">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="log-exercises-completed" class="form-label">完成的动作</label>
+                            <textarea class="form-control" id="log-exercises-completed" rows="2" placeholder="记录今天完成了哪些动作，例如：杠铃卧推 4组x12次..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="log-notes" class="form-label">备注</label>
+                            <textarea class="form-control" id="log-notes" rows="2" placeholder="今天的感受、需要改进的地方等..."></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                💪 提交打卡
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
