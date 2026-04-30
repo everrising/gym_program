@@ -1,8 +1,96 @@
 let muscles = [];
 let currentMuscle = null;
+let userProfile = null;
 const muscleModal = new bootstrap.Modal(document.getElementById('muscleModal'));
 const workoutLogModal = new bootstrap.Modal(document.getElementById('workoutLogModal'));
 const videoModal = new bootstrap.Modal(document.getElementById('videoModal'));
+
+function generateStarRating(score, className = '') {
+    const fullStars = Math.floor(score);
+    const partialPercent = (score - fullStars) * 100;
+    const emptyStars = 5 - fullStars - (partialPercent > 0 ? 1 : 0);
+    
+    let html = `<div class="star-rating ${className}">`;
+    
+    for (let i = 0; i < fullStars; i++) {
+        html += `<span class="star filled"></span>`;
+    }
+    
+    if (partialPercent > 0) {
+        html += `<span class="star partial" style="--fill-percent: ${partialPercent}%"></span>`;
+    }
+    
+    for (let i = 0; i < emptyStars; i++) {
+        html += `<span class="star"></span>`;
+    }
+    
+    html += `</div>`;
+    return html;
+}
+
+function createEvaluationHTML(evaluation) {
+    if (!evaluation) {
+        return `
+            <div class="evaluation-placeholder">
+                <i class="bi bi-stars"></i>
+                <p>填写个人档案后可查看个性化评估</p>
+            </div>
+        `;
+    }
+    
+    return `
+        <div class="evaluation-container">
+            <div class="evaluation-header">
+                <span><i class="bi bi-bar-chart me-2"></i>个性化评估</span>
+            </div>
+            <div class="evaluation-item">
+                <span class="evaluation-label">难度评估：</span>
+                <div class="d-flex align-items-center">
+                    ${generateStarRating(evaluation.difficulty_score, 'difficulty-stars')}
+                    <span class="evaluation-score">${evaluation.difficulty_score.toFixed(1)}</span>
+                </div>
+            </div>
+            <div class="evaluation-item">
+                <span class="evaluation-label">推荐程度：</span>
+                <div class="d-flex align-items-center">
+                    ${generateStarRating(evaluation.recommendation_score, 'recommendation-stars')}
+                    <span class="evaluation-score">${evaluation.recommendation_score.toFixed(1)}</span>
+                </div>
+            </div>
+            <div class="evaluation-explanation">
+                <p class="mb-1"><strong>难度说明：</strong>${evaluation.difficulty_explanation}</p>
+                <p class="mb-0"><strong>推荐说明：</strong>${evaluation.recommendation_explanation}</p>
+            </div>
+        </div>
+    `;
+}
+
+function createLoadingEvaluationHTML() {
+    return `
+        <div class="loading-evaluation">
+            <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+            <p class="mt-2 mb-0">正在获取个性化评估...</p>
+        </div>
+    `;
+}
+
+function createErrorEvaluationHTML(message) {
+    return `
+        <div class="evaluation-error">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            ${message || '获取评估失败，请稍后重试'}
+        </div>
+    `;
+}
+
+function createInfoEvaluationHTML(message) {
+    return `
+        <div class="evaluation-info">
+            <i class="bi bi-info-circle me-2"></i>
+            ${message}
+        </div>
+    `;
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     loadMuscles();
@@ -172,6 +260,10 @@ function renderMuscleModal(data) {
                     </span>
                 </div>
                 <div class="card-body">
+                    <div id="evaluation-container-${exercise.id}" class="evaluation-area">
+                        ${createEvaluationHTML(null)}
+                    </div>
+                    
                     ${exercise.video_url ? `
                         <div class="video-button-container mb-3">
                             <button class="btn btn-outline-danger btn-lg w-100 video-play-btn" 
@@ -217,6 +309,60 @@ function renderMuscleModal(data) {
                 </div>
             </div>
         `).join('');
+        
+        if (userProfile) {
+            loadAndDisplayEvaluations(data.id, data.exercises);
+        }
+    }
+}
+
+async function loadAndDisplayEvaluations(muscleId, exercises) {
+    for (const exercise of exercises) {
+        const container = document.getElementById(`evaluation-container-${exercise.id}`);
+        if (container) {
+            container.innerHTML = createLoadingEvaluationHTML();
+        }
+    }
+    
+    try {
+        const response = await fetch(`/api/muscles/${muscleId}/evaluations`);
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            if (data.evaluations && data.evaluations.length > 0) {
+                for (const evaluation of data.evaluations) {
+                    const container = document.getElementById(`evaluation-container-${evaluation.exercise_id}`);
+                    if (container) {
+                        container.innerHTML = createEvaluationHTML(evaluation);
+                    }
+                }
+            }
+        } else if (response.status === 400) {
+            const errorData = await response.json();
+            for (const exercise of exercises) {
+                const container = document.getElementById(`evaluation-container-${exercise.id}`);
+                if (container) {
+                    container.innerHTML = createInfoEvaluationHTML(errorData.message || '请先填写个人档案以获取个性化评估');
+                }
+            }
+        } else {
+            const errorData = await response.json();
+            for (const exercise of exercises) {
+                const container = document.getElementById(`evaluation-container-${exercise.id}`);
+                if (container) {
+                    container.innerHTML = createErrorEvaluationHTML(errorData.message || '获取评估失败');
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error loading evaluations:', error);
+        for (const exercise of exercises) {
+            const container = document.getElementById(`evaluation-container-${exercise.id}`);
+            if (container) {
+                container.innerHTML = createErrorEvaluationHTML('获取评估时出现错误，请稍后重试');
+            }
+        }
     }
 }
 
@@ -269,7 +415,10 @@ function loadUserProfile() {
         })
         .then(data => {
             if (data) {
+                userProfile = data;
                 populateProfileForm(data);
+            } else {
+                userProfile = null;
             }
         })
         .catch(error => console.error('Error loading profile:', error));
@@ -313,7 +462,8 @@ function saveUserProfile(event) {
     })
     .then(response => response.json())
     .then(data => {
-        showToast('个人档案已保存！', 'success');
+        userProfile = data;
+        showToast('个人档案已保存！现在可以查看个性化动作评估了。', 'success');
     })
     .catch(error => {
         console.error('Error saving profile:', error);
