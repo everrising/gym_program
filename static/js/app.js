@@ -1,16 +1,130 @@
 let muscles = [];
 let currentMuscle = null;
+let userProfile = null;
 const muscleModal = new bootstrap.Modal(document.getElementById('muscleModal'));
+const workoutLogModal = new bootstrap.Modal(document.getElementById('workoutLogModal'));
+const videoModal = new bootstrap.Modal(document.getElementById('videoModal'));
+
+function generateStarRating(score, className = '') {
+    const fullStars = Math.floor(score);
+    const partialPercent = (score - fullStars) * 100;
+    const emptyStars = 5 - fullStars - (partialPercent > 0 ? 1 : 0);
+    
+    let html = `<div class="star-rating ${className}">`;
+    
+    for (let i = 0; i < fullStars; i++) {
+        html += `<span class="star filled"></span>`;
+    }
+    
+    if (partialPercent > 0) {
+        html += `<span class="star partial" style="--fill-percent: ${partialPercent}%"></span>`;
+    }
+    
+    for (let i = 0; i < emptyStars; i++) {
+        html += `<span class="star"></span>`;
+    }
+    
+    html += `</div>`;
+    return html;
+}
+
+function createEvaluationHTML(evaluation) {
+    if (!evaluation) {
+        return `
+            <div class="evaluation-placeholder">
+                <i class="bi bi-stars"></i>
+                <p>填写个人档案后可查看个性化评估</p>
+            </div>
+        `;
+    }
+    
+    return `
+        <div class="evaluation-container">
+            <div class="evaluation-header">
+                <span><i class="bi bi-bar-chart me-2"></i>个性化评估</span>
+            </div>
+            <div class="evaluation-grid">
+                <div class="evaluation-item">
+                    <span class="evaluation-label">难度评估：</span>
+                    <div class="evaluation-value-wrapper">
+                        ${generateStarRating(evaluation.difficulty_score, 'difficulty-stars')}
+                        <span class="evaluation-score">${evaluation.difficulty_score.toFixed(1)}</span>
+                    </div>
+                </div>
+                <div class="evaluation-item">
+                    <span class="evaluation-label">推荐程度：</span>
+                    <div class="evaluation-value-wrapper">
+                        ${generateStarRating(evaluation.recommendation_score, 'recommendation-stars')}
+                        <span class="evaluation-score">${evaluation.recommendation_score.toFixed(1)}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="evaluation-explanation">
+                <p><strong>难度说明：</strong>${evaluation.difficulty_explanation}</p>
+                <p class="mb-0"><strong>推荐说明：</strong>${evaluation.recommendation_explanation}</p>
+            </div>
+        </div>
+    `;
+}
+
+function createLoadingEvaluationHTML() {
+    return `
+        <div class="loading-evaluation">
+            <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+            <p class="mt-2 mb-0">正在获取个性化评估...</p>
+        </div>
+    `;
+}
+
+function createErrorEvaluationHTML(message) {
+    return `
+        <div class="evaluation-error">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            ${message || '获取评估失败，请稍后重试'}
+        </div>
+    `;
+}
+
+function createInfoEvaluationHTML(message) {
+    return `
+        <div class="evaluation-info">
+            <i class="bi bi-info-circle me-2"></i>
+            ${message}
+        </div>
+    `;
+}
 
 document.addEventListener('DOMContentLoaded', function() {
     loadMuscles();
     initEventListeners();
     loadUserProfile();
+    loadWorkoutLogs();
+    setDefaultDate();
+    initVideoModal();
 });
 
 function initEventListeners() {
     document.getElementById('profile-form').addEventListener('submit', saveUserProfile);
     document.getElementById('generate-plan-btn').addEventListener('click', generateWorkoutPlan);
+    document.getElementById('workout-log-form').addEventListener('submit', submitWorkoutLog);
+    document.getElementById('refresh-logs-btn').addEventListener('click', loadWorkoutLogs);
+}
+
+function initVideoModal() {
+    const videoModalEl = document.getElementById('videoModal');
+    videoModalEl.addEventListener('hidden.bs.modal', function () {
+        const videoContainer = document.getElementById('video-container');
+        videoContainer.innerHTML = '';
+    });
+}
+
+function playVideo(videoUrl, exerciseName) {
+    const videoTitle = document.getElementById('video-title');
+    const videoContainer = document.getElementById('video-container');
+    
+    videoTitle.textContent = exerciseName + ' - 教学视频';
+    videoContainer.innerHTML = getVideoEmbed(videoUrl, true);
+    videoModal.show();
 }
 
 async function loadMuscles() {
@@ -19,7 +133,7 @@ async function loadMuscles() {
         if (response.ok) {
             muscles = await response.json();
             renderMuscleGroups();
-            createMuscleHotspots();
+            initMuscleClickHandlers();
         } else {
             console.error('Failed to load muscles');
         }
@@ -60,59 +174,38 @@ function renderMuscleGroups() {
     });
 }
 
-function createMuscleHotspots() {
-    const frontMap = document.getElementById('front-map');
-    const backMap = document.getElementById('back-map');
+function initMuscleClickHandlers() {
+    const muscleAreas = document.querySelectorAll('.muscle-area');
     
-    const frontHotspots = [
-        { muscle: '胸大肌', coords: '280,150,320,200', shape: 'rect' },
-        { muscle: '三角肌', coords: '240,140,280,170', shape: 'rect' },
-        { muscle: '肱二头肌', coords: '200,200,220,260', shape: 'rect' },
-        { muscle: '腹肌', coords: '280,220,320,280', shape: 'rect' },
-        { muscle: '股四头肌', coords: '260,350,300,430', shape: 'rect' },
-        { muscle: '小腿肌', coords: '280,450,300,500', shape: 'rect' }
-    ];
-    
-    const backHotspots = [
-        { muscle: '背阔肌', coords: '280,250,320,300', shape: 'rect' },
-        { muscle: '三角肌', coords: '240,140,280,170', shape: 'rect' },
-        { muscle: '肱三头肌', coords: '200,260,220,320', shape: 'rect' },
-        { muscle: '臀大肌', coords: '280,310,320,350', shape: 'rect' },
-        { muscle: '腘绳肌', coords: '300,350,340,430', shape: 'rect' },
-        { muscle: '小腿肌', coords: '280,450,300,500', shape: 'rect' }
-    ];
-    
-    frontHotspots.forEach(hotspot => {
-        const muscle = muscles.find(m => m.name === hotspot.muscle);
-        if (muscle) {
-            const area = document.createElement('area');
-            area.shape = hotspot.shape;
-            area.coords = hotspot.coords;
-            area.title = muscle.name;
-            area.style.cursor = 'pointer';
-            area.addEventListener('click', (e) => {
-                e.preventDefault();
-                showMuscleDetail(muscle.id);
-            });
-            frontMap.appendChild(area);
-        }
+    muscleAreas.forEach(area => {
+        area.addEventListener('click', function(e) {
+            e.preventDefault();
+            const muscleName = this.getAttribute('data-muscle-name');
+            if (muscleName) {
+                const muscle = muscles.find(m => m.name === muscleName);
+                if (muscle) {
+                    showMuscleDetail(muscle.id);
+                } else {
+                    console.warn(`Muscle not found: ${muscleName}`);
+                    showToast(`未找到肌肉数据: ${muscleName}`, 'info');
+                }
+            }
+        });
+        
+        area.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.02)';
+            this.style.filter = 'brightness(1.15)';
+            this.style.opacity = '0.95';
+        });
+        
+        area.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+            this.style.filter = 'brightness(1)';
+            this.style.opacity = '';
+        });
     });
     
-    backHotspots.forEach(hotspot => {
-        const muscle = muscles.find(m => m.name === hotspot.muscle);
-        if (muscle) {
-            const area = document.createElement('area');
-            area.shape = hotspot.shape;
-            area.coords = hotspot.coords;
-            area.title = muscle.name;
-            area.style.cursor = 'pointer';
-            area.addEventListener('click', (e) => {
-                e.preventDefault();
-                showMuscleDetail(muscle.id);
-            });
-            backMap.appendChild(area);
-        }
-    });
+    console.log(`Initialized ${muscleAreas.length} muscle click handlers`);
 }
 
 async function showMuscleDetail(muscleId) {
@@ -158,7 +251,7 @@ function renderMuscleModal(data) {
         exercisesList.innerHTML = '<p class="text-muted">暂无相关锻炼动作</p>';
     } else {
         exercisesList.innerHTML = data.exercises.map(exercise => `
-            <div class="card exercise-card">
+            <div class="card exercise-card" id="exercise-${exercise.id}">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
                         <strong>${exercise.name}</strong>
@@ -169,6 +262,21 @@ function renderMuscleModal(data) {
                     </span>
                 </div>
                 <div class="card-body">
+                    <div id="evaluation-container-${exercise.id}" class="evaluation-area">
+                        ${createEvaluationHTML(null)}
+                    </div>
+                    
+                    ${exercise.video_url ? `
+                        <div class="video-button-container mb-3">
+                            <button class="btn btn-outline-danger btn-lg w-100 video-play-btn" 
+                                    onclick="playVideo('${exercise.video_url}', '${exercise.name}')">
+                                <i class="bi bi-play-circle-fill me-2"></i>
+                                🎬 观看教学视频
+                                <span class="badge bg-danger ms-2">NEW</span>
+                            </button>
+                        </div>
+                    ` : ''}
+                    
                     ${exercise.description ? `<p class="card-text">${exercise.description}</p>` : ''}
                     
                     ${exercise.equipment ? `
@@ -203,7 +311,79 @@ function renderMuscleModal(data) {
                 </div>
             </div>
         `).join('');
+        
+        if (userProfile) {
+            loadAndDisplayEvaluations(data.id, data.exercises);
+        }
     }
+}
+
+async function loadAndDisplayEvaluations(muscleId, exercises) {
+    for (const exercise of exercises) {
+        const container = document.getElementById(`evaluation-container-${exercise.id}`);
+        if (container) {
+            container.innerHTML = createLoadingEvaluationHTML();
+        }
+    }
+    
+    try {
+        const response = await fetch(`/api/muscles/${muscleId}/evaluations`);
+        
+        if (response.ok) {
+            const data = await response.json();
+            
+            if (data.evaluations && data.evaluations.length > 0) {
+                for (const evaluation of data.evaluations) {
+                    const container = document.getElementById(`evaluation-container-${evaluation.exercise_id}`);
+                    if (container) {
+                        container.innerHTML = createEvaluationHTML(evaluation);
+                    }
+                }
+            }
+        } else if (response.status === 400) {
+            const errorData = await response.json();
+            for (const exercise of exercises) {
+                const container = document.getElementById(`evaluation-container-${exercise.id}`);
+                if (container) {
+                    container.innerHTML = createInfoEvaluationHTML(errorData.message || '请先填写个人档案以获取个性化评估');
+                }
+            }
+        } else {
+            const errorData = await response.json();
+            for (const exercise of exercises) {
+                const container = document.getElementById(`evaluation-container-${exercise.id}`);
+                if (container) {
+                    container.innerHTML = createErrorEvaluationHTML(errorData.message || '获取评估失败');
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error loading evaluations:', error);
+        for (const exercise of exercises) {
+            const container = document.getElementById(`evaluation-container-${exercise.id}`);
+            if (container) {
+                container.innerHTML = createErrorEvaluationHTML('获取评估时出现错误，请稍后重试');
+            }
+        }
+    }
+}
+
+function getVideoEmbed(videoUrl) {
+    if (!videoUrl) return '';
+    
+    const youtubeMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/);
+    if (youtubeMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${youtubeMatch[1]}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    }
+    
+    const bilibiliMatch = videoUrl.match(/bilibili\.com\/video\/(BV[a-zA-Z0-9]+)/);
+    if (bilibiliMatch) {
+        return `<iframe src="//player.bilibili.com/player.html?bvid=${bilibiliMatch[1]}&page=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>`;
+    }
+    
+    return `<a href="${videoUrl}" target="_blank" class="btn btn-outline-primary">
+        <i class="bi bi-play-circle"></i> 观看教学视频
+    </a>`;
 }
 
 function getDifficultyText(difficulty) {
@@ -237,7 +417,10 @@ function loadUserProfile() {
         })
         .then(data => {
             if (data) {
+                userProfile = data;
                 populateProfileForm(data);
+            } else {
+                userProfile = null;
             }
         })
         .catch(error => console.error('Error loading profile:', error));
@@ -281,12 +464,31 @@ function saveUserProfile(event) {
     })
     .then(response => response.json())
     .then(data => {
-        showToast('个人档案已保存！', 'success');
+        userProfile = data;
+        showToast('个人档案已保存！现在可以查看个性化动作评估了。', 'success');
+        
+        if (currentMuscle) {
+            refreshEvaluationsInModal();
+        }
     })
     .catch(error => {
         console.error('Error saving profile:', error);
         showToast('保存失败，请重试', 'error');
     });
+}
+
+function refreshEvaluationsInModal() {
+    if (!currentMuscle || !currentMuscle.exercises) return;
+    
+    const exercises = currentMuscle.exercises;
+    for (const exercise of exercises) {
+        const container = document.getElementById(`evaluation-container-${exercise.id}`);
+        if (container) {
+            container.innerHTML = createLoadingEvaluationHTML();
+        }
+    }
+    
+    loadAndDisplayEvaluations(currentMuscle.id, exercises);
 }
 
 async function generateWorkoutPlan() {
@@ -356,4 +558,142 @@ function showToast(message, type = 'info') {
     setTimeout(() => {
         toastContainer.remove();
     }, 5000);
+}
+
+function setDefaultDate() {
+    const today = new Date();
+    const dateStr = today.toISOString().split('T')[0];
+    document.getElementById('log-date').value = dateStr;
+}
+
+async function submitWorkoutLog(event) {
+    event.preventDefault();
+    
+    const formData = {
+        date: document.getElementById('log-date').value,
+        workout_plan: document.getElementById('log-workout-plan').value,
+        exercises_completed: document.getElementById('log-exercises-completed').value || null,
+        duration_minutes: document.getElementById('log-duration').value ? parseInt(document.getElementById('log-duration').value) : null,
+        calories_burned: document.getElementById('log-calories').value ? parseInt(document.getElementById('log-calories').value) : null,
+        notes: document.getElementById('log-notes').value || null
+    };
+    
+    try {
+        const response = await fetch('/api/workout/logs', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showToast('打卡成功！💪', 'success');
+            workoutLogModal.hide();
+            document.getElementById('workout-log-form').reset();
+            setDefaultDate();
+            loadWorkoutLogs();
+        } else {
+            const errorData = await response.json();
+            showToast(errorData.error || '打卡失败，请重试', 'error');
+        }
+    } catch (error) {
+        console.error('Error submitting workout log:', error);
+        showToast('打卡失败，请重试', 'error');
+    }
+}
+
+async function loadWorkoutLogs() {
+    try {
+        const response = await fetch('/api/workout/logs');
+        if (response.ok) {
+            const logs = await response.json();
+            renderWorkoutLogs(logs);
+        } else {
+            console.error('Failed to load workout logs');
+        }
+    } catch (error) {
+        console.error('Error loading workout logs:', error);
+    }
+}
+
+function renderWorkoutLogs(logs) {
+    const container = document.getElementById('workout-logs-container');
+    
+    if (logs.length === 0) {
+        container.innerHTML = `
+            <div class="alert alert-info text-center">
+                暂无打卡记录，点击"今日打卡"开始记录您的锻炼！
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = logs.map(log => `
+        <div class="card workout-log-card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>📅 ${formatDate(log.date)}</strong>
+                </div>
+                <div class="d-flex gap-2">
+                    ${log.duration_minutes ? `<span class="badge bg-secondary">⏱️ ${log.duration_minutes}分钟</span>` : ''}
+                    ${log.calories_burned ? `<span class="badge bg-warning text-dark">🔥 ${log.calories_burned}卡路里</span>` : ''}
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteWorkoutLog(${log.id})">
+                        删除
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>锻炼计划：</strong>
+                    <p class="mb-1">${log.workout_plan}</p>
+                </div>
+                ${log.exercises_completed ? `
+                    <div class="mb-2">
+                        <strong>完成的动作：</strong>
+                        <p class="mb-1 text-muted">${log.exercises_completed}</p>
+                    </div>
+                ` : ''}
+                ${log.notes ? `
+                    <div>
+                        <strong>备注：</strong>
+                        <p class="mb-0 text-muted">${log.notes}</p>
+                    </div>
+                ` : ''}
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    const year = date.getFullYear();
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    const weekDay = weekDays[date.getDay()];
+    return `${year}年${month}月${day}日 ${weekDay}`;
+}
+
+async function deleteWorkoutLog(logId) {
+    if (!confirm('确定要删除这条打卡记录吗？')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/workout/logs/${logId}`, {
+            method: 'DELETE'
+        });
+        
+        if (response.ok) {
+            showToast('记录已删除', 'success');
+            loadWorkoutLogs();
+        } else {
+            showToast('删除失败，请重试', 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting workout log:', error);
+        showToast('删除失败，请重试', 'error');
+    }
 }

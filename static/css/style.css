@@ -264,3 +264,333 @@ section {
     width: 3rem;
     height: 3rem;
 }
+
+.video-container {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.video-container .ratio {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.video-container iframe {
+    border: none;
+}
+
+.workout-log-card {
+    border-left: 4px solid #198754;
+}
+
+.workout-log-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: none;
+}
+
+.workout-log-card .card-body {
+    padding: 15px;
+}
+
+.workout-log-card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+#workoutLogModal .modal-header {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+}
+
+#workoutLogModal .form-label {
+    color: #2c3e50;
+}
+
+#workoutLogModal textarea {
+    resize: vertical;
+}
+
+.video-container h6 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.video-button-container {
+    margin-bottom: 15px;
+}
+
+.video-play-btn {
+    background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+    border: none;
+    color: white;
+    font-weight: bold;
+    padding: 15px 20px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.video-play-btn:hover {
+    background: linear-gradient(135deg, #cc0000 0%, #990000 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(255, 0, 0, 0.3);
+    color: white;
+}
+
+.video-play-btn:active {
+    transform: translateY(0);
+}
+
+.video-play-btn i {
+    font-size: 1.2rem;
+}
+
+.video-play-btn .badge {
+    animation: pulse 1.5s infinite;
+}
+
+#videoModal .modal-content {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#videoModal .modal-header {
+    border-bottom: none;
+    padding: 15px 20px;
+}
+
+#videoModal .modal-body {
+    background-color: #000;
+}
+
+#videoModal iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+@media (max-width: 768px) {
+    .workout-log-card .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .workout-log-card .card-header > div:last-child {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    
+    .video-play-btn {
+        padding: 12px 15px;
+        font-size: 0.95rem;
+    }
+}
+
+.star-rating {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.2rem;
+}
+
+.star {
+    color: #e4e5e9;
+    position: relative;
+    display: inline-block;
+    font-family: "bootstrap-icons";
+}
+
+.star.filled {
+    color: #ffc107;
+}
+
+.star.partial {
+    position: relative;
+    display: inline-block;
+    color: #e4e5e9;
+}
+
+.star.partial::before {
+    content: "\f586";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #ffc107;
+    overflow: hidden;
+    width: var(--fill-percent);
+}
+
+.star::before {
+    content: "\f588";
+}
+
+.star.filled::before {
+    content: "\f586";
+}
+
+.evaluation-container {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 15px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.evaluation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.95rem;
+}
+
+.evaluation-header i {
+    color: #0d6efd;
+}
+
+.evaluation-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.evaluation-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #f1f3f5;
+}
+
+.evaluation-label {
+    font-size: 0.9rem;
+    color: #495057;
+    font-weight: 500;
+    min-width: 90px;
+    flex-shrink: 0;
+}
+
+.evaluation-value-wrapper {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    justify-content: flex-start;
+    margin-left: 5px;
+}
+
+.star-rating {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.1rem;
+    gap: 2px;
+}
+
+.evaluation-score {
+    font-weight: 600;
+    color: #212529;
+    margin-left: 12px;
+    font-size: 0.9rem;
+    min-width: 35px;
+    text-align: right;
+}
+
+.evaluation-explanation {
+    font-size: 0.82rem;
+    color: #6c757d;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e9ecef;
+    line-height: 1.5;
+}
+
+.evaluation-explanation p {
+    margin-bottom: 6px;
+}
+
+.evaluation-explanation p:last-child {
+    margin-bottom: 0;
+}
+
+.evaluation-explanation strong {
+    color: #495057;
+}
+
+.difficulty-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-right: 8px;
+}
+
+.difficulty-badge.difficulty {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.difficulty-badge.recommendation {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: #198754;
+}
+
+.difficulty-stars .star.filled,
+.difficulty-stars .star.partial::before {
+    color: #dc3545;
+}
+
+.recommendation-stars .star.filled,
+.recommendation-stars .star.partial::before {
+    color: #198754;
+}
+
+.loading-evaluation {
+    text-align: center;
+    padding: 20px;
+    color: #6c757d;
+}
+
+.loading-evaluation .spinner-border {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.evaluation-error {
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    color: #721c24;
+}
+
+.evaluation-info {
+    background-color: #d1ecf1;
+    border: 1px solid #bee5eb;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    color: #0c5460;
+}
+
+.evaluation-placeholder {
+    background-color: #e9ecef;
+    border: 2px dashed #ced4da;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 15px;
+    color: #6c757d;
+}
+
+.evaluation-placeholder i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    display: block;
+}

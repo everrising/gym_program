@@ -13,15 +13,18 @@ def create_app(config_class=Config):
         from models.muscle import Muscle
         from models.exercise import Exercise
         from models.user_profile import UserProfile
+        from models.workout_log import WorkoutLog
         db.create_all()
     
     from routes.main import main
     from routes.muscles import muscles
     from routes.user import user
+    from routes.workout import workout
     
     app.register_blueprint(main)
     app.register_blueprint(muscles)
     app.register_blueprint(user)
+    app.register_blueprint(workout)
     
     return app
 
