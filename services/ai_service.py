@@ -214,38 +214,182 @@ def evaluate_exercise_difficulty(user_profile, exercise):
 
 
 def _generate_fallback_evaluation(user_profile, exercise):
+    explanations = []
+    rec_explanations = []
+    
     base_difficulty = {
         'beginner': 2.0,
         'intermediate': 3.5,
         'advanced': 4.5
     }.get(exercise.difficulty, 3.0)
     
-    fitness_level_factor = {
-        'beginner': 1.2,
-        'intermediate': 1.0,
-        'advanced': 0.8
-    }.get(user_profile.fitness_level, 1.0)
+    difficulty_score = base_difficulty
+    explanations.append(f"动作基础难度：{base_difficulty:.1f}星")
     
-    difficulty_score = min(5.0, max(1.0, base_difficulty * fitness_level_factor))
+    fitness_level_factor = 1.0
+    if user_profile.fitness_level:
+        if user_profile.fitness_level == 'beginner':
+            fitness_level_factor = 1.3
+            explanations.append("您是初学者，难度+30%")
+        elif user_profile.fitness_level == 'intermediate':
+            fitness_level_factor = 1.0
+            explanations.append("您是中级健身者，难度不变")
+        elif user_profile.fitness_level == 'advanced':
+            fitness_level_factor = 0.7
+            explanations.append("您是高级健身者，难度-30%")
     
-    goals_match = 3.0
+    difficulty_score = difficulty_score * fitness_level_factor
+    
+    if user_profile.age:
+        if user_profile.age < 18:
+            difficulty_score *= 1.1
+            explanations.append("年龄较小，难度+10%")
+        elif user_profile.age > 50:
+            difficulty_score *= 1.15
+            explanations.append("年龄较大，难度+15%")
+        elif user_profile.age > 65:
+            difficulty_score *= 1.2
+            explanations.append("年龄较大，难度+20%")
+    
+    bmi = user_profile.get_bmi()
+    if bmi:
+        if bmi < 18.5:
+            difficulty_score *= 1.1
+            explanations.append("体重偏轻，难度+10%")
+        elif bmi >= 28:
+            difficulty_score *= 1.2
+            explanations.append("体重偏重，难度+20%")
+        elif bmi >= 24:
+            difficulty_score *= 1.1
+            explanations.append("体重略重，难度+10%")
+    
+    equipment_available = True
+    if exercise.equipment and user_profile.available_equipment:
+        exercise_equipment = str(exercise.equipment).lower()
+        user_equipment = str(user_profile.available_equipment).lower()
+        
+        required_items = []
+        if '哑铃' in exercise_equipment or 'dumbbell' in exercise_equipment:
+            required_items.append('哑铃')
+        if '杠铃' in exercise_equipment or 'barbell' in exercise_equipment:
+            required_items.append('杠铃')
+        if '跑步机' in exercise_equipment or 'treadmill' in exercise_equipment:
+            required_items.append('跑步机')
+        if '单杠' in exercise_equipment or 'pull-up' in exercise_equipment:
+            required_items.append('单杠')
+        if '双杠' in exercise_equipment:
+            required_items.append('双杠')
+        
+        missing_items = []
+        for item in required_items:
+            if item not in user_equipment:
+                missing_items.append(item)
+        
+        if missing_items:
+            equipment_available = False
+            difficulty_score *= 1.25
+            explanations.append(f"缺少器材：{', '.join(missing_items)}，难度+25%")
+    
+    if user_profile.health_conditions and len(str(user_profile.health_conditions).strip()) > 0:
+        difficulty_score *= 1.15
+        explanations.append("有健康限制，难度+15%")
+    
+    difficulty_score = min(5.0, max(1.0, difficulty_score))
+    
+    recommendation_score = 3.0
+    
     if user_profile.goals:
-        lower_goals = user_profile.goals.lower()
-        if 'muscle' in lower_goals or 'gain' in lower_goals or '增肌' in lower_goals:
-            goals_match = 4.0
-        elif 'weight' in lower_goals or 'loss' in lower_goals or '减脂' in lower_goals:
-            goals_match = 3.5
-        elif 'strength' in lower_goals or '力量' in lower_goals:
-            goals_match = 4.5
+        goals = str(user_profile.goals).lower()
+        
+        exercise_difficulty_level = exercise.difficulty or 'intermediate'
+        
+        if 'muscle' in goals or 'gain' in goals or '增肌' in goals:
+            if exercise_difficulty_level in ['intermediate', 'advanced']:
+                recommendation_score = 4.5
+                rec_explanations.append("增肌目标适合中高级难度动作，推荐度+1.5星")
+            else:
+                recommendation_score = 4.0
+                rec_explanations.append("增肌目标适合力量训练，推荐度+1.0星")
+        
+        elif 'weight' in goals or 'loss' in goals or '减脂' in goals:
+            recommendation_score = 4.0
+            rec_explanations.append("减脂目标适合各类训练，推荐度+1.0星")
+        
+        elif 'strength' in goals or '力量' in goals:
+            if exercise_difficulty_level == 'advanced':
+                recommendation_score = 4.8
+                rec_explanations.append("力量目标适合高级难度动作，推荐度+1.8星")
+            elif exercise_difficulty_level == 'intermediate':
+                recommendation_score = 4.2
+                rec_explanations.append("力量目标适合中高级难度动作，推荐度+1.2星")
+            else:
+                recommendation_score = 3.5
+                rec_explanations.append("力量目标可逐步提升难度，推荐度+0.5星")
+        
+        elif 'endurance' in goals or '耐力' in goals:
+            recommendation_score = 3.8
+            rec_explanations.append("耐力目标适合持续训练，推荐度+0.8星")
+        
+        elif 'flexibility' in goals or '柔韧' in goals:
+            recommendation_score = 3.5
+            rec_explanations.append("柔韧性目标可搭配拉伸训练，推荐度+0.5星")
+        
+        elif 'general' in goals or '综合' in goals:
+            recommendation_score = 4.0
+            rec_explanations.append("综合健身目标适合各类动作，推荐度+1.0星")
     
-    recommendation_score = min(5.0, max(1.0, goals_match))
+    if user_profile.fitness_level:
+        exercise_difficulty_level = exercise.difficulty or 'intermediate'
+        
+        if user_profile.fitness_level == 'beginner':
+            if exercise_difficulty_level == 'beginner':
+                recommendation_score += 0.3
+                rec_explanations.append("初级动作适合初学者，推荐度+0.3星")
+            elif exercise_difficulty_level == 'intermediate':
+                recommendation_score -= 0.2
+                rec_explanations.append("中级动作对初学者有挑战，推荐度-0.2星")
+            elif exercise_difficulty_level == 'advanced':
+                recommendation_score -= 0.5
+                rec_explanations.append("高级动作不适合初学者，推荐度-0.5星")
+        
+        elif user_profile.fitness_level == 'intermediate':
+            if exercise_difficulty_level == 'intermediate':
+                recommendation_score += 0.3
+                rec_explanations.append("中级动作适合中级健身者，推荐度+0.3星")
+            elif exercise_difficulty_level == 'advanced':
+                recommendation_score += 0.1
+                rec_explanations.append("高级动作可挑战提升，推荐度+0.1星")
+        
+        elif user_profile.fitness_level == 'advanced':
+            if exercise_difficulty_level == 'advanced':
+                recommendation_score += 0.4
+                rec_explanations.append("高级动作适合高级健身者，推荐度+0.4星")
+            elif exercise_difficulty_level == 'beginner':
+                recommendation_score -= 0.3
+                rec_explanations.append("初级动作对高级健身者过于简单，推荐度-0.3星")
     
-    difficulty_explanation = f"该动作的基础难度为{base_difficulty:.1f}星，结合您的健身水平调整后为{difficulty_score:.1f}星。"
-    recommendation_explanation = f"根据您的健身目标，该动作的推荐程度为{recommendation_score:.1f}星。"
+    if not equipment_available:
+        recommendation_score -= 0.5
+        rec_explanations.append("缺少所需器材，推荐度-0.5星")
+    
+    if user_profile.age:
+        if user_profile.age > 50 and exercise.difficulty == 'advanced':
+            recommendation_score -= 0.3
+            rec_explanations.append("年龄较大者建议避免过于困难的动作，推荐度-0.3星")
+    
+    if user_profile.health_conditions and len(str(user_profile.health_conditions).strip()) > 0:
+        if exercise.difficulty in ['intermediate', 'advanced']:
+            recommendation_score -= 0.4
+            rec_explanations.append("有健康限制者建议选择较简单的动作，推荐度-0.4星")
+    
+    recommendation_score = min(5.0, max(1.0, recommendation_score))
+    
+    difficulty_explanation = " | ".join(explanations) if explanations else "基于动作基础难度评估"
+    recommendation_explanation = " | ".join(rec_explanations) if rec_explanations else "基于默认推荐评估"
     
     return {
-        'difficulty_score': difficulty_score,
-        'recommendation_score': recommendation_score,
+        'difficulty_score': round(difficulty_score, 1),
+        'recommendation_score': round(recommendation_score, 1),
         'difficulty_explanation': difficulty_explanation,
         'recommendation_explanation': recommendation_explanation
     }

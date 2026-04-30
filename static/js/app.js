@@ -464,11 +464,29 @@ function saveUserProfile(event) {
     .then(data => {
         userProfile = data;
         showToast('个人档案已保存！现在可以查看个性化动作评估了。', 'success');
+        
+        if (currentMuscle) {
+            refreshEvaluationsInModal();
+        }
     })
     .catch(error => {
         console.error('Error saving profile:', error);
         showToast('保存失败，请重试', 'error');
     });
+}
+
+function refreshEvaluationsInModal() {
+    if (!currentMuscle || !currentMuscle.exercises) return;
+    
+    const exercises = currentMuscle.exercises;
+    for (const exercise of exercises) {
+        const container = document.getElementById(`evaluation-container-${exercise.id}`);
+        if (container) {
+            container.innerHTML = createLoadingEvaluationHTML();
+        }
+    }
+    
+    loadAndDisplayEvaluations(currentMuscle.id, exercises);
 }
 
 async function generateWorkoutPlan() {
