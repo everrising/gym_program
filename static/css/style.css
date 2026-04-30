@@ -430,52 +430,114 @@ section {
 }
 
 .evaluation-container {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 8px;
-    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 12px;
+    padding: 16px;
     margin-bottom: 15px;
-    border: 1px solid #dee2e6;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
 
 .evaluation-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     font-weight: 600;
     color: #495057;
+    font-size: 0.95rem;
+}
+
+.evaluation-header i {
+    color: #0d6efd;
+}
+
+.evaluation-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
 }
 
 .evaluation-item {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
-}
-
-.evaluation-item:last-child {
-    margin-bottom: 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid #f1f3f5;
 }
 
 .evaluation-label {
     font-size: 0.9rem;
-    color: #6c757d;
-    min-width: 100px;
+    color: #495057;
+    font-weight: 500;
+    min-width: 90px;
+    flex-shrink: 0;
+}
+
+.evaluation-value-wrapper {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    justify-content: flex-start;
+    margin-left: 5px;
+}
+
+.star-rating {
+    display: inline-flex;
+    align-items: center;
+    font-size: 1.1rem;
+    gap: 2px;
 }
 
 .evaluation-score {
     font-weight: 600;
     color: #212529;
-    margin-left: 10px;
+    margin-left: 12px;
     font-size: 0.9rem;
+    min-width: 35px;
+    text-align: right;
 }
 
 .evaluation-explanation {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     color: #6c757d;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed #dee2e6;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e9ecef;
+    line-height: 1.5;
+}
+
+.evaluation-explanation p {
+    margin-bottom: 6px;
+}
+
+.evaluation-explanation p:last-child {
+    margin-bottom: 0;
+}
+
+.evaluation-explanation strong {
+    color: #495057;
+}
+
+.difficulty-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-right: 8px;
+}
+
+.difficulty-badge.difficulty {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.difficulty-badge.recommendation {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: #198754;
 }
 
 .difficulty-stars .star.filled,

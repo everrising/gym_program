@@ -43,22 +43,24 @@ function createEvaluationHTML(evaluation) {
             <div class="evaluation-header">
                 <span><i class="bi bi-bar-chart me-2"></i>个性化评估</span>
             </div>
-            <div class="evaluation-item">
-                <span class="evaluation-label">难度评估：</span>
-                <div class="d-flex align-items-center">
-                    ${generateStarRating(evaluation.difficulty_score, 'difficulty-stars')}
-                    <span class="evaluation-score">${evaluation.difficulty_score.toFixed(1)}</span>
+            <div class="evaluation-grid">
+                <div class="evaluation-item">
+                    <span class="evaluation-label">难度评估：</span>
+                    <div class="evaluation-value-wrapper">
+                        ${generateStarRating(evaluation.difficulty_score, 'difficulty-stars')}
+                        <span class="evaluation-score">${evaluation.difficulty_score.toFixed(1)}</span>
+                    </div>
                 </div>
-            </div>
-            <div class="evaluation-item">
-                <span class="evaluation-label">推荐程度：</span>
-                <div class="d-flex align-items-center">
-                    ${generateStarRating(evaluation.recommendation_score, 'recommendation-stars')}
-                    <span class="evaluation-score">${evaluation.recommendation_score.toFixed(1)}</span>
+                <div class="evaluation-item">
+                    <span class="evaluation-label">推荐程度：</span>
+                    <div class="evaluation-value-wrapper">
+                        ${generateStarRating(evaluation.recommendation_score, 'recommendation-stars')}
+                        <span class="evaluation-score">${evaluation.recommendation_score.toFixed(1)}</span>
+                    </div>
                 </div>
             </div>
             <div class="evaluation-explanation">
-                <p class="mb-1"><strong>难度说明：</strong>${evaluation.difficulty_explanation}</p>
+                <p><strong>难度说明：</strong>${evaluation.difficulty_explanation}</p>
                 <p class="mb-0"><strong>推荐说明：</strong>${evaluation.recommendation_explanation}</p>
             </div>
         </div>
