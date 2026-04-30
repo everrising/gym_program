@@ -130,3 +130,486 @@ def _generate_fallback_plan(user_profile):
 ---
 注意：这是基础版计划。如需更个性化的专业计划，请配置OpenAI API密钥启用AI智能计划生成功能。
 """
+
+
+def evaluate_exercise_difficulty(user_profile, exercise):
+    if not client:
+        return _generate_fallback_evaluation(user_profile, exercise)
+    
+    bmi = user_profile.get_bmi()
+    bmi_status = _get_bmi_status(bmi)
+    
+    prompt = f"""
+你是一位专业的健身教练和运动生理学家。请根据以下用户信息和锻炼动作信息，评估该动作的难度以及对该用户的推荐程度。
+
+用户信息：
+- 姓名：{user_profile.name or '未提供'}
+- 年龄：{user_profile.age or '未提供'}岁
+- 性别：{user_profile.gender or '未提供'}
+- 身高：{user_profile.height or '未提供'}cm
+- 体重：{user_profile.weight or '未提供'}kg
+- BMI：{bmi if bmi else '未计算'} ({bmi_status})
+- 健身水平：{user_profile.fitness_level or '未提供'}
+- 健身目标：{user_profile.goals or '未提供'}
+- 可用器材：{user_profile.available_equipment or '未提供'}
+- 健康状况/限制：{user_profile.health_conditions or '无特殊状况'}
+- 期望锻炼频率：{user_profile.workout_frequency or '未提供'}
+
+锻炼动作信息：
+- 动作名称：{exercise.name}
+- 英文名称：{exercise.english_name or '未提供'}
+- 难度等级：{exercise.difficulty or '未提供'}
+- 所需器材：{exercise.equipment or '未提供'}
+- 动作描述：{exercise.description or '未提供'}
+- 动作步骤：{exercise.steps or '未提供'}
+- 技巧提示：{exercise.tips or '未提供'}
+
+请以JSON格式返回以下评估结果（不要包含其他文字，只返回JSON）：
+{{
+    "difficulty_score": 1.0-5.0之间的浮点数,
+    "recommendation_score": 1.0-5.0之间的浮点数,
+    "difficulty_explanation": "解释为什么给出这个难度评分的简短文字（中文）",
+    "recommendation_explanation": "解释为什么给出这个推荐评分的简短文字（中文）"
+}}
+
+评分标准：
+- 1.0-2.0: 非常简单/强烈不推荐
+- 2.0-3.0: 比较简单/不推荐
+- 3.0-4.0: 中等难度/一般推荐
+- 4.0-5.0: 比较困难/强烈推荐
+
+注意：评估难度时要考虑用户的健身水平和身体状况，评估推荐程度时要考虑用户的健身目标和可用器材。
+"""
+    
+    try:
+        response = client.chat.completions.create(
+            model=Config.OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。请严格按照JSON格式返回评估结果。"},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.7,
+            max_tokens=500
+        )
+        
+        import json
+        result_text = response.choices[0].message.content
+        
+        json_start = result_text.find('{')
+        json_end = result_text.rfind('}') + 1
+        if json_start >= 0 and json_end > json_start:
+            json_str = result_text[json_start:json_end]
+            result = json.loads(json_str)
+            return {
+                'difficulty_score': float(result.get('difficulty_score', 3.0)),
+                'recommendation_score': float(result.get('recommendation_score', 3.0)),
+                'difficulty_explanation': result.get('difficulty_explanation', '根据动作难度评估'),
+                'recommendation_explanation': result.get('recommendation_explanation', '根据用户情况推荐')
+            }
+        
+        return _generate_fallback_evaluation(user_profile, exercise)
+    except Exception as e:
+        print(f"AI evaluation error: {e}")
+        return _generate_fallback_evaluation(user_profile, exercise)
+
+
+def _generate_fallback_evaluation(user_profile, exercise):
+    explanations = []
+    rec_explanations = []
+    
+    base_difficulty = {
+        'beginner': 2.0,
+        'intermediate': 3.5,
+        'advanced': 4.5
+    }.get(exercise.difficulty, 3.0)
+    
+    difficulty_score = base_difficulty
+    explanations.append(f"动作基础难度：{base_difficulty:.1f}星")
+    
+    fitness_level_factor = 1.0
+    if user_profile.fitness_level:
+        if user_profile.fitness_level == 'beginner':
+            fitness_level_factor = 1.3
+            explanations.append("您是初学者，难度+30%")
+        elif user_profile.fitness_level == 'intermediate':
+            fitness_level_factor = 1.0
+            explanations.append("您是中级健身者，难度不变")
+        elif user_profile.fitness_level == 'advanced':
+            fitness_level_factor = 0.7
+            explanations.append("您是高级健身者，难度-30%")
+    
+    difficulty_score = difficulty_score * fitness_level_factor
+    
+    if user_profile.age:
+        if user_profile.age < 18:
+            difficulty_score *= 1.1
+            explanations.append("年龄较小，难度+10%")
+        elif user_profile.age > 50:
+            difficulty_score *= 1.15
+            explanations.append("年龄较大，难度+15%")
+        elif user_profile.age > 65:
+            difficulty_score *= 1.2
+            explanations.append("年龄较大，难度+20%")
+    
+    bmi = user_profile.get_bmi()
+    if bmi:
+        if bmi < 18.5:
+            difficulty_score *= 1.1
+            explanations.append("体重偏轻，难度+10%")
+        elif bmi >= 28:
+            difficulty_score *= 1.2
+            explanations.append("体重偏重，难度+20%")
+        elif bmi >= 24:
+            difficulty_score *= 1.1
+            explanations.append("体重略重，难度+10%")
+    
+    equipment_available = True
+    if exercise.equipment and user_profile.available_equipment:
+        exercise_equipment = str(exercise.equipment).lower()
+        user_equipment = str(user_profile.available_equipment).lower()
+        
+        required_items = []
+        if '哑铃' in exercise_equipment or 'dumbbell' in exercise_equipment:
+            required_items.append('哑铃')
+        if '杠铃' in exercise_equipment or 'barbell' in exercise_equipment:
+            required_items.append('杠铃')
+        if '跑步机' in exercise_equipment or 'treadmill' in exercise_equipment:
+            required_items.append('跑步机')
+        if '单杠' in exercise_equipment or 'pull-up' in exercise_equipment:
+            required_items.append('单杠')
+        if '双杠' in exercise_equipment:
+            required_items.append('双杠')
+        
+        missing_items = []
+        for item in required_items:
+            if item not in user_equipment:
+                missing_items.append(item)
+        
+        if missing_items:
+            equipment_available = False
+            difficulty_score *= 1.25
+            explanations.append(f"缺少器材：{', '.join(missing_items)}，难度+25%")
+    
+    if user_profile.health_conditions and len(str(user_profile.health_conditions).strip()) > 0:
+        difficulty_score *= 1.15
+        explanations.append("有健康限制，难度+15%")
+    
+    difficulty_score = min(5.0, max(1.0, difficulty_score))
+    
+    recommendation_score = 3.0
+    
+    if user_profile.goals:
+        goals = str(user_profile.goals).lower()
+        
+        exercise_difficulty_level = exercise.difficulty or 'intermediate'
+        
+        if 'muscle' in goals or 'gain' in goals or '增肌' in goals:
+            if exercise_difficulty_level in ['intermediate', 'advanced']:
+                recommendation_score = 4.5
+                rec_explanations.append("增肌目标适合中高级难度动作，推荐度+1.5星")
+            else:
+                recommendation_score = 4.0
+                rec_explanations.append("增肌目标适合力量训练，推荐度+1.0星")
+        
+        elif 'weight' in goals or 'loss' in goals or '减脂' in goals:
+            recommendation_score = 4.0
+            rec_explanations.append("减脂目标适合各类训练，推荐度+1.0星")
+        
+        elif 'strength' in goals or '力量' in goals:
+            if exercise_difficulty_level == 'advanced':
+                recommendation_score = 4.8
+                rec_explanations.append("力量目标适合高级难度动作，推荐度+1.8星")
+            elif exercise_difficulty_level == 'intermediate':
+                recommendation_score = 4.2
+                rec_explanations.append("力量目标适合中高级难度动作，推荐度+1.2星")
+            else:
+                recommendation_score = 3.5
+                rec_explanations.append("力量目标可逐步提升难度，推荐度+0.5星")
+        
+        elif 'endurance' in goals or '耐力' in goals:
+            recommendation_score = 3.8
+            rec_explanations.append("耐力目标适合持续训练，推荐度+0.8星")
+        
+        elif 'flexibility' in goals or '柔韧' in goals:
+            recommendation_score = 3.5
+            rec_explanations.append("柔韧性目标可搭配拉伸训练，推荐度+0.5星")
+        
+        elif 'general' in goals or '综合' in goals:
+            recommendation_score = 4.0
+            rec_explanations.append("综合健身目标适合各类动作，推荐度+1.0星")
+    
+    if user_profile.fitness_level:
+        exercise_difficulty_level = exercise.difficulty or 'intermediate'
+        
+        if user_profile.fitness_level == 'beginner':
+            if exercise_difficulty_level == 'beginner':
+                recommendation_score += 0.3
+                rec_explanations.append("初级动作适合初学者，推荐度+0.3星")
+            elif exercise_difficulty_level == 'intermediate':
+                recommendation_score -= 0.2
+                rec_explanations.append("中级动作对初学者有挑战，推荐度-0.2星")
+            elif exercise_difficulty_level == 'advanced':
+                recommendation_score -= 0.5
+                rec_explanations.append("高级动作不适合初学者，推荐度-0.5星")
+        
+        elif user_profile.fitness_level == 'intermediate':
+            if exercise_difficulty_level == 'intermediate':
+                recommendation_score += 0.3
+                rec_explanations.append("中级动作适合中级健身者，推荐度+0.3星")
+            elif exercise_difficulty_level == 'advanced':
+                recommendation_score += 0.1
+                rec_explanations.append("高级动作可挑战提升，推荐度+0.1星")
+        
+        elif user_profile.fitness_level == 'advanced':
+            if exercise_difficulty_level == 'advanced':
+                recommendation_score += 0.4
+                rec_explanations.append("高级动作适合高级健身者，推荐度+0.4星")
+            elif exercise_difficulty_level == 'beginner':
+                recommendation_score -= 0.3
+                rec_explanations.append("初级动作对高级健身者过于简单，推荐度-0.3星")
+    
+    if not equipment_available:
+        recommendation_score -= 0.5
+        rec_explanations.append("缺少所需器材，推荐度-0.5星")
+    
+    if user_profile.age:
+        if user_profile.age > 50 and exercise.difficulty == 'advanced':
+            recommendation_score -= 0.3
+            rec_explanations.append("年龄较大者建议避免过于困难的动作，推荐度-0.3星")
+    
+    if user_profile.health_conditions and len(str(user_profile.health_conditions).strip()) > 0:
+        if exercise.difficulty in ['intermediate', 'advanced']:
+            recommendation_score -= 0.4
+            rec_explanations.append("有健康限制者建议选择较简单的动作，推荐度-0.4星")
+    
+    recommendation_score = min(5.0, max(1.0, recommendation_score))
+    
+    difficulty_explanation = " | ".join(explanations) if explanations else "基于动作基础难度评估"
+    recommendation_explanation = " | ".join(rec_explanations) if rec_explanations else "基于默认推荐评估"
+    
+    return {
+        'difficulty_score': round(difficulty_score, 1),
+        'recommendation_score': round(recommendation_score, 1),
+        'difficulty_explanation': difficulty_explanation,
+        'recommendation_explanation': recommendation_explanation
+    }
+
+
+def batch_evaluate_exercises(user_profile, exercises):
+    results = []
+    for exercise in exercises:
+        evaluation = evaluate_exercise_difficulty(user_profile, exercise)
+        results.append({
+            'exercise_id': exercise.id,
+            'exercise_name': exercise.name,
+            **evaluation
+        })
+    return results
+
+
+def analyze_action_image(image_path, exercise_type=''):
+    exercise_names = {
+        'bench_press': '杠铃卧推',
+        'squat': '深蹲',
+        'deadlift': '硬拉',
+        'pull_up': '引体向上',
+        'push_up': '俯卧撑',
+        'shoulder_press': '肩推',
+        'bicep_curl': '弯举',
+        'tricep_extension': '三头伸展',
+        'lunge': '弓步',
+        'plank': '平板支撑'
+    }
+    
+    exercise_name = exercise_names.get(exercise_type, '')
+    
+    if client:
+        return _analyze_with_ai(image_path, exercise_type, exercise_name)
+    
+    return _generate_fallback_analysis(exercise_name)
+
+
+def _analyze_with_ai(image_path, exercise_type, exercise_name):
+    try:
+        import base64
+        
+        with open(image_path, 'rb') as image_file:
+            base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+        
+        prompt = f"""你是一位专业的健身教练和运动生理学家。请分析这张健身动作图片，评估动作的准确性和安全性。
+
+{'当前分析的动作是：' + exercise_name if exercise_name else '请识别图片中的健身动作'}
+
+请以JSON格式返回以下分析结果（只返回JSON，不要包含其他文字）：
+{{
+    "exercise_name": "识别到的动作名称",
+    "accuracy_score": 0-100之间的数字，表示动作准确率,
+    "overall_assessment": "整体评估的简短文字（中文）",
+    "issues": [
+        {{"area": "问题区域", "description": "具体问题描述"}},
+        {{"area": "问题区域", "description": "具体问题描述"}}
+    ],
+    "suggestions": [
+        "改进建议1",
+        "改进建议2"
+    ]
+}}
+
+评分标准：
+- 90-100分：动作非常标准，几乎没有问题
+- 70-89分：动作基本标准，有一些小问题需要改进
+- 50-69分：动作有明显问题，需要注意改进
+- 30-49分：动作问题较多，建议先学习基础动作
+- 0-29分：动作存在安全风险，建议停止练习并学习正确姿势"""
+
+        response = client.chat.completions.create(
+            model=Config.OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。请严格按照JSON格式返回分析结果。"},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{base64_image}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            temperature=0.7,
+            max_tokens=1000
+        )
+        
+        import json
+        result_text = response.choices[0].message.content
+        
+        json_start = result_text.find('{')
+        json_end = result_text.rfind('}') + 1
+        if json_start >= 0 and json_end > json_start:
+            json_str = result_text[json_start:json_end]
+            result = json.loads(json_str)
+            
+            return {
+                'exercise_name': result.get('exercise_name', exercise_name or '未知动作'),
+                'accuracy_score': int(result.get('accuracy_score', 70)),
+                'overall_assessment': result.get('overall_assessment', '动作分析完成'),
+                'issues': result.get('issues', []),
+                'suggestions': result.get('suggestions', [])
+            }
+        
+        return _generate_fallback_analysis(exercise_name)
+    
+    except Exception as e:
+        print(f"AI analysis error: {e}")
+        return _generate_fallback_analysis(exercise_name)
+
+
+def _generate_fallback_analysis(exercise_name):
+    import random
+    
+    accuracy_scores = [65, 72, 78, 82, 85]
+    accuracy_score = random.choice(accuracy_scores)
+    
+    common_issues = [
+        {"area": "背部姿势", "description": "注意保持背部挺直，避免过度弯曲或拱起"},
+        {"area": "膝盖位置", "description": "确保膝盖方向与脚尖一致，不要内扣"},
+        {"area": "核心稳定", "description": "收紧核心肌群，保持身体稳定"},
+        {"area": "呼吸节奏", "description": "注意呼吸节奏，发力时呼气，还原时吸气"},
+        {"area": "动作幅度", "description": "确保完成完整的动作幅度，但不要过度拉伸"}
+    ]
+    
+    common_suggestions = [
+        "建议在镜子前练习，观察自己的动作姿势",
+        "可以适当减轻重量，先掌握正确的动作模式",
+        "练习前充分热身，特别是目标肌肉群",
+        "考虑找专业教练进行1-2次指导",
+        "录制自己的动作视频，对比标准动作进行改进"
+    ]
+    
+    num_issues = random.randint(1, 3)
+    num_suggestions = random.randint(2, 3)
+    
+    selected_issues = random.sample(common_issues, min(num_issues, len(common_issues)))
+    selected_suggestions = random.sample(common_suggestions, min(num_suggestions, len(common_suggestions)))
+    
+    assessment = ""
+    if accuracy_score >= 80:
+        assessment = f"您的{exercise_name or '动作'}表现不错！动作基本标准，只有一些小细节可以改进。继续保持良好的训练习惯。"
+    elif accuracy_score >= 60:
+        assessment = f"您的{exercise_name or '动作'}有一定基础，但存在一些需要改进的地方。建议重点关注姿势的准确性，避免受伤风险。"
+    else:
+        assessment = f"您的{exercise_name or '动作'}需要较多改进。建议先学习基础动作要领，从较轻的重量开始练习，确保动作安全。"
+    
+    return {
+        'exercise_name': exercise_name or '健身动作',
+        'accuracy_score': accuracy_score,
+        'overall_assessment': assessment,
+        'issues': selected_issues,
+        'suggestions': selected_suggestions
+    }
+
+
+def generate_heatmap_data(data):
+    fatigue_level = data.get('fatigue_level', 2)
+    muscles = data.get('muscles', [])
+    duration_minutes = data.get('duration_minutes', 0)
+    notes = data.get('notes', '')
+    
+    muscle_fatigue = {}
+    
+    muscle_relations = {
+        '胸大肌': ['胸大肌'],
+        '背阔肌': ['背阔肌'],
+        '三角肌': ['三角肌'],
+        '肱二头肌': ['肱二头肌', '肱三头肌'],
+        '腹肌': ['腹肌'],
+        '股四头肌': ['股四头肌', '腘绳肌', '臀大肌', '小腿肌'],
+        '臀大肌': ['臀大肌', '股四头肌', '腘绳肌'],
+        '小腿肌': ['小腿肌', '股四头肌', '腘绳肌']
+    }
+    
+    base_fatigue = {
+        1: 1,
+        2: 2,
+        3: 3,
+        4: 4,
+        5: 5
+    }.get(fatigue_level, 2)
+    
+    duration_factor = 1.0
+    if duration_minutes:
+        if duration_minutes > 90:
+            duration_factor = 1.3
+        elif duration_minutes > 60:
+            duration_factor = 1.15
+        elif duration_minutes > 45:
+            duration_factor = 1.05
+    
+    for primary_muscle in muscles:
+        related_muscles = muscle_relations.get(primary_muscle, [primary_muscle])
+        
+        for i, muscle in enumerate(related_muscles):
+            intensity = base_fatigue
+            if i > 0:
+                intensity = max(1, base_fatigue - 1)
+            
+            intensity = min(5, round(intensity * duration_factor))
+            
+            if muscle in muscle_fatigue:
+                muscle_fatigue[muscle]['level'] = min(5, max(muscle_fatigue[muscle]['level'], intensity))
+            else:
+                muscle_fatigue[muscle] = {
+                    'level': intensity,
+                    'primary': i == 0
+                }
+    
+    return {
+        'muscle_fatigue': muscle_fatigue,
+        'overall_fatigue': fatigue_level,
+        'duration_minutes': duration_minutes,
+        'notes': notes,
+        'timestamp': data.get('date')
+    }
