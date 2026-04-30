@@ -859,6 +859,100 @@ async function analyzeAction() {
 function renderAnalysisResult(data) {
     const analysisResult = document.getElementById('analysis-result');
     
+    if (data.is_valid === false) {
+        let errorTitle = '图片验证失败';
+        let errorIcon = 'bi-exclamation-triangle';
+        let borderColor = 'danger';
+        let headerColor = 'danger';
+        
+        if (data.error_type === 'basic_validation') {
+            errorTitle = '文件验证失败';
+        } else if (data.error_type === 'content_validation') {
+            errorTitle = '内容验证失败';
+        } else if (data.error_type === 'ai_error') {
+            errorTitle = 'AI分析错误';
+            errorIcon = 'bi-x-circle';
+        }
+        
+        analysisResult.innerHTML = `
+            <div class="card border-${borderColor}">
+                <div class="card-header bg-${headerColor} text-white">
+                    <h6 class="mb-0"><i class="bi ${errorIcon} me-2"></i>${errorTitle}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger mb-0">
+                        <h6 class="alert-heading">无法进行动作分析</h6>
+                        <p class="mb-0">${data.error_message || '上传的图片不符合健身动作分析要求'}</p>
+                    </div>
+                    <div class="mt-3">
+                        <h6><i class="bi bi-info-circle text-info me-2"></i>请确保：</h6>
+                        <ul class="list-group list-group-flush mt-2">
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                图片清晰显示一个人在进行具体的健身锻炼动作
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                不是风景、动物、食物、文字截图、卡通图等无关图片
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                图片尺寸合适（建议 300x300 像素以上）
+                            </li>
+                            <li class="list-group-item">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                图片不是模糊不清或过于抽象的
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    if (data.simulation_mode === true) {
+        analysisResult.innerHTML = `
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>模拟模式</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-0">
+                        <h6 class="alert-heading">⚠️ 当前为模拟模式</h6>
+                        <p class="mb-2">${data.overall_assessment || '未配置AI图像分析功能，无法进行真正的图像验证和动作分析。'}</p>
+                    </div>
+                    
+                    ${data.suggestions && data.suggestions.length > 0 ? `
+                        <div class="mt-3">
+                            <h6><i class="bi bi-gear text-info me-2"></i>如何启用真正的AI分析：</h6>
+                            <ul class="list-group list-group-flush mt-2">
+                                ${data.suggestions.map(suggestion => `
+                                    <li class="list-group-item">
+                                        <i class="bi bi-arrow-right-circle text-primary me-2"></i>
+                                        ${suggestion}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="mt-3 p-3 bg-light rounded">
+                        <h6 class="mb-2"><i class="bi bi-lightbulb text-warning me-2"></i>模拟模式说明：</h6>
+                        <p class="text-muted mb-0 small">
+                            在模拟模式下，系统无法：<br>
+                            1. 验证图片是否真的是健身动作照片<br>
+                            2. 分析动作的准确性和姿势问题<br>
+                            3. 提供个性化的改进建议<br>
+                            请配置OpenAI API密钥以获得完整功能。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
     let scoreColor = 'success';
     if (data.accuracy_score < 60) {
         scoreColor = 'danger';

@@ -423,10 +423,78 @@ def analyze_action_image(image_path, exercise_type=''):
     
     exercise_name = exercise_names.get(exercise_type, '')
     
+    basic_validation = _basic_image_validation(image_path)
+    if not basic_validation['valid']:
+        return {
+            'is_valid': False,
+            'error_type': 'basic_validation',
+            'error_message': basic_validation['message'],
+            'simulation_mode': False
+        }
+    
     if client:
         return _analyze_with_ai(image_path, exercise_type, exercise_name)
     
-    return _generate_fallback_analysis(exercise_name)
+    return _generate_fallback_analysis(exercise_name, basic_validation)
+
+
+def _basic_image_validation(image_path):
+    try:
+        from PIL import Image
+        
+        with Image.open(image_path) as img:
+            width, height = img.size
+            
+            if width < 100 or height < 100:
+                return {
+                    'valid': False,
+                    'message': f'图片尺寸过小 ({width}x{height})，请上传更清晰的健身动作照片'
+                }
+            
+            if width > 8000 or height > 8000:
+                return {
+                    'valid': False,
+                    'message': '图片尺寸过大，请压缩后再上传'
+                }
+            
+            aspect_ratio = max(width, height) / min(width, height)
+            if aspect_ratio > 10:
+                return {
+                    'valid': False,
+                    'message': '图片比例异常，看起来不像是正常的健身动作照片'
+                }
+            
+            return {
+                'valid': True,
+                'width': width,
+                'height': height,
+                'format': img.format
+            }
+            
+    except ImportError:
+        file_size = os.path.getsize(image_path)
+        
+        if file_size < 10 * 1024:
+            return {
+                'valid': False,
+                'message': '文件过小，看起来不像是正常的健身动作照片'
+            }
+        
+        if file_size > 20 * 1024 * 1024:
+            return {
+                'valid': False,
+                'message': '文件过大，请压缩后再上传'
+            }
+        
+        return {
+            'valid': True,
+            'file_size': file_size
+        }
+    except Exception as e:
+        return {
+            'valid': False,
+            'message': f'无法读取图片文件: {str(e)}'
+        }
 
 
 def _analyze_with_ai(image_path, exercise_type, exercise_name):
@@ -436,12 +504,28 @@ def _analyze_with_ai(image_path, exercise_type, exercise_name):
         with open(image_path, 'rb') as image_file:
             base64_image = base64.b64encode(image_file.read()).decode('utf-8')
         
-        prompt = f"""你是一位专业的健身教练和运动生理学家。请分析这张健身动作图片，评估动作的准确性和安全性。
+        prompt = f"""你是一位专业的健身教练和运动生理学家。首先，请判断这张图片是否真的是健身动作照片。
 
-{'当前分析的动作是：' + exercise_name if exercise_name else '请识别图片中的健身动作'}
+重要：首先进行内容验证：
+1. 如果图片显示的不是人在做健身动作（比如是风景、动物、食物、文字截图、卡通图等），请标记为无效图片
+2. 如果图片模糊不清、过于抽象，无法判断是否是健身动作，请标记为无效
+3. 只有当图片清晰显示一个人在进行具体的健身锻炼动作时，才进行详细分析
+
+{'用户选择分析的动作类型是：' + exercise_name if exercise_name else ''}
 
 请以JSON格式返回以下分析结果（只返回JSON，不要包含其他文字）：
+
+情况1：图片不是健身动作（无效图片）：
 {{
+    "is_valid": false,
+    "error_type": "content_validation",
+    "error_message": "请描述为什么这不是健身动作照片，例如：'这是一张风景照片，不是健身动作'、'图片模糊不清，无法判断是否是健身动作'等",
+    "simulation_mode": false
+}}
+
+情况2：图片是有效的健身动作：
+{{
+    "is_valid": true,
     "exercise_name": "识别到的动作名称",
     "accuracy_score": 0-100之间的数字，表示动作准确率,
     "overall_assessment": "整体评估的简短文字（中文）",
@@ -452,10 +536,11 @@ def _analyze_with_ai(image_path, exercise_type, exercise_name):
     "suggestions": [
         "改进建议1",
         "改进建议2"
-    ]
+    ],
+    "simulation_mode": false
 }}
 
-评分标准：
+评分标准（仅针对有效健身动作）：
 - 90-100分：动作非常标准，几乎没有问题
 - 70-89分：动作基本标准，有一些小问题需要改进
 - 50-69分：动作有明显问题，需要注意改进
@@ -492,63 +577,59 @@ def _analyze_with_ai(image_path, exercise_type, exercise_name):
             json_str = result_text[json_start:json_end]
             result = json.loads(json_str)
             
+            is_valid = result.get('is_valid', True)
+            
+            if not is_valid:
+                return {
+                    'is_valid': False,
+                    'error_type': result.get('error_type', 'content_validation'),
+                    'error_message': result.get('error_message', '图片内容不符合健身动作分析要求'),
+                    'simulation_mode': False
+                }
+            
             return {
+                'is_valid': True,
                 'exercise_name': result.get('exercise_name', exercise_name or '未知动作'),
                 'accuracy_score': int(result.get('accuracy_score', 70)),
                 'overall_assessment': result.get('overall_assessment', '动作分析完成'),
                 'issues': result.get('issues', []),
-                'suggestions': result.get('suggestions', [])
+                'suggestions': result.get('suggestions', []),
+                'simulation_mode': False
             }
         
-        return _generate_fallback_analysis(exercise_name)
+        return {
+            'is_valid': False,
+            'error_type': 'ai_error',
+            'error_message': 'AI分析返回格式异常，请稍后重试',
+            'simulation_mode': False
+        }
     
     except Exception as e:
         print(f"AI analysis error: {e}")
-        return _generate_fallback_analysis(exercise_name)
+        return {
+            'is_valid': False,
+            'error_type': 'ai_error',
+            'error_message': f'AI分析过程中出错: {str(e)}',
+            'simulation_mode': False
+        }
 
 
-def _generate_fallback_analysis(exercise_name):
+def _generate_fallback_analysis(exercise_name, basic_validation=None):
     import random
     
-    accuracy_scores = [65, 72, 78, 82, 85]
-    accuracy_score = random.choice(accuracy_scores)
-    
-    common_issues = [
-        {"area": "背部姿势", "description": "注意保持背部挺直，避免过度弯曲或拱起"},
-        {"area": "膝盖位置", "description": "确保膝盖方向与脚尖一致，不要内扣"},
-        {"area": "核心稳定", "description": "收紧核心肌群，保持身体稳定"},
-        {"area": "呼吸节奏", "description": "注意呼吸节奏，发力时呼气，还原时吸气"},
-        {"area": "动作幅度", "description": "确保完成完整的动作幅度，但不要过度拉伸"}
-    ]
-    
-    common_suggestions = [
-        "建议在镜子前练习，观察自己的动作姿势",
-        "可以适当减轻重量，先掌握正确的动作模式",
-        "练习前充分热身，特别是目标肌肉群",
-        "考虑找专业教练进行1-2次指导",
-        "录制自己的动作视频，对比标准动作进行改进"
-    ]
-    
-    num_issues = random.randint(1, 3)
-    num_suggestions = random.randint(2, 3)
-    
-    selected_issues = random.sample(common_issues, min(num_issues, len(common_issues)))
-    selected_suggestions = random.sample(common_suggestions, min(num_suggestions, len(common_suggestions)))
-    
-    assessment = ""
-    if accuracy_score >= 80:
-        assessment = f"您的{exercise_name or '动作'}表现不错！动作基本标准，只有一些小细节可以改进。继续保持良好的训练习惯。"
-    elif accuracy_score >= 60:
-        assessment = f"您的{exercise_name or '动作'}有一定基础，但存在一些需要改进的地方。建议重点关注姿势的准确性，避免受伤风险。"
-    else:
-        assessment = f"您的{exercise_name or '动作'}需要较多改进。建议先学习基础动作要领，从较轻的重量开始练习，确保动作安全。"
-    
     return {
+        'is_valid': True,
+        'simulation_mode': True,
         'exercise_name': exercise_name or '健身动作',
-        'accuracy_score': accuracy_score,
-        'overall_assessment': assessment,
-        'issues': selected_issues,
-        'suggestions': selected_suggestions
+        'accuracy_score': 0,
+        'overall_assessment': '⚠️ 模拟模式：当前未配置AI图像分析功能，无法进行真正的图像验证和动作分析。',
+        'issues': [],
+        'suggestions': [
+            '请在 .env 文件中配置 OPENAI_API_KEY 以启用真正的AI图像分析功能',
+            '配置后，系统将能够验证图片是否真的是健身动作照片',
+            '建议使用支持视觉能力的AI模型（如 gpt-4-vision-preview 或 gpt-4o）'
+        ],
+        'warning': '这是模拟模式，不代表真正的图像分析结果'
     }
 
 
