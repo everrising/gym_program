@@ -101,6 +101,8 @@ document.addEventListener('DOMContentLoaded', function() {
     loadWorkoutLogs();
     setDefaultDate();
     initVideoModal();
+    initActionAnalysis();
+    initMuscleHeatmap();
 });
 
 function initEventListeners() {
@@ -696,4 +698,462 @@ async function deleteWorkoutLog(logId) {
         console.error('Error deleting workout log:', error);
         showToast('删除失败，请重试', 'error');
     }
+}
+
+let selectedFile = null;
+
+function initActionAnalysis() {
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('file-upload');
+    const chooseFileBtn = document.getElementById('choose-file-btn');
+    const removeFileBtn = document.getElementById('remove-file-btn');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    
+    if (chooseFileBtn) {
+        chooseFileBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+    }
+    
+    if (fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+    }
+    
+    if (uploadArea) {
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#0d6efd';
+            uploadArea.style.backgroundColor = '#f0f7ff';
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '';
+            uploadArea.style.backgroundColor = '';
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '';
+            uploadArea.style.backgroundColor = '';
+            
+            if (e.dataTransfer.files.length > 0) {
+                handleFileSelection(e.dataTransfer.files[0]);
+            }
+        });
+    }
+    
+    if (removeFileBtn) {
+        removeFileBtn.addEventListener('click', function() {
+            clearFileSelection();
+        });
+    }
+    
+    if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', analyzeAction);
+    }
+}
+
+function handleFileSelection(file) {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'video/mp4', 'video/quicktime', 'video/x-msvideo'];
+    const filePreview = document.getElementById('file-preview');
+    const fileInfo = document.getElementById('file-info');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    
+    if (!allowedTypes.includes(file.type) && !file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+        showToast('不支持的文件类型，请上传图片或视频', 'error');
+        return;
+    }
+    
+    const maxSize = 50 * 1024 * 1024;
+    if (file.size > maxSize) {
+        showToast('文件过大，最大支持50MB', 'error');
+        return;
+    }
+    
+    selectedFile = file;
+    
+    const fileType = file.type.startsWith('image/') ? '图片' : '视频';
+    const fileSizeMB = (file.size / (1024 * 1024)).toFixed(2);
+    
+    fileInfo.innerHTML = `
+        <strong>${file.name}</strong><br>
+        <small class="text-muted">${fileType} - ${fileSizeMB} MB</small>
+    `;
+    
+    filePreview.style.display = 'block';
+    analyzeBtn.disabled = false;
+}
+
+function clearFileSelection() {
+    const fileInput = document.getElementById('file-upload');
+    const filePreview = document.getElementById('file-preview');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    
+    selectedFile = null;
+    fileInput.value = '';
+    filePreview.style.display = 'none';
+    analyzeBtn.disabled = true;
+}
+
+async function analyzeAction() {
+    if (!selectedFile) {
+        showToast('请先选择文件', 'error');
+        return;
+    }
+    
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const analysisResult = document.getElementById('analysis-result');
+    const exerciseType = document.getElementById('exercise-type').value;
+    
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>分析中...';
+    
+    analysisResult.innerHTML = `
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+            <p class="mt-3 text-muted">AI正在分析您的动作，请稍候...</p>
+        </div>
+    `;
+    
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    formData.append('exercise_type', exerciseType);
+    
+    try {
+        const response = await fetch('/api/action/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            renderAnalysisResult(data);
+        } else {
+            const errorData = await response.json();
+            analysisResult.innerHTML = `
+                <div class="alert alert-danger">
+                    <h6><i class="bi bi-exclamation-triangle me-2"></i>分析失败</h6>
+                    <p class="mb-0">${errorData.error || '无法完成分析，请稍后重试'}</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error analyzing action:', error);
+        analysisResult.innerHTML = `
+            <div class="alert alert-danger">
+                <h6><i class="bi bi-exclamation-triangle me-2"></i>网络错误</h6>
+                <p class="mb-0">请检查网络连接后重试</p>
+            </div>
+        `;
+    }
+    
+    analyzeBtn.disabled = false;
+    analyzeBtn.innerHTML = '<i class="bi bi-robot me-2"></i>开始分析';
+}
+
+function renderAnalysisResult(data) {
+    const analysisResult = document.getElementById('analysis-result');
+    
+    let scoreColor = 'success';
+    if (data.accuracy_score < 60) {
+        scoreColor = 'danger';
+    } else if (data.accuracy_score < 80) {
+        scoreColor = 'warning';
+    }
+    
+    let issuesHtml = '';
+    if (data.issues && data.issues.length > 0) {
+        issuesHtml = `
+            <div class="mt-3">
+                <h6><i class="bi bi-exclamation-circle text-warning me-2"></i>发现的问题：</h6>
+                <ul class="list-group list-group-flush">
+                    ${data.issues.map(issue => `
+                        <li class="list-group-item">
+                            <div class="d-flex align-items-start">
+                                <i class="bi bi-dash-circle text-danger me-2 mt-1"></i>
+                                <div>
+                                    <strong>${issue.area || '问题'}</strong>
+                                    <p class="mb-0 text-muted">${issue.description || issue}</p>
+                                </div>
+                            </div>
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    let suggestionsHtml = '';
+    if (data.suggestions && data.suggestions.length > 0) {
+        suggestionsHtml = `
+            <div class="mt-3">
+                <h6><i class="bi bi-lightbulb text-info me-2"></i>改进建议：</h6>
+                <ul class="list-group list-group-flush">
+                    ${data.suggestions.map(suggestion => `
+                        <li class="list-group-item">
+                            <div class="d-flex align-items-start">
+                                <i class="bi bi-check-circle text-success me-2 mt-1"></i>
+                                <span>${suggestion}</span>
+                            </div>
+                        </li>
+                    `).join('')}
+                </ul>
+            </div>
+        `;
+    }
+    
+    analysisResult.innerHTML = `
+        <div class="card border-${scoreColor}">
+            <div class="card-header bg-${scoreColor} text-white">
+                <h6 class="mb-0">分析结果</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="display-4 text-${scoreColor} fw-bold">${data.accuracy_score || 0}%</div>
+                    <p class="text-muted mb-0">动作准确率</p>
+                </div>
+                
+                ${data.exercise_name ? `
+                    <div class="alert alert-info">
+                        <strong>识别动作：</strong>${data.exercise_name}
+                    </div>
+                ` : ''}
+                
+                ${data.overall_assessment ? `
+                    <div class="mb-3">
+                        <h6><i class="bi bi-chat-square-text me-2"></i>整体评估：</h6>
+                        <p class="text-muted mb-0">${data.overall_assessment}</p>
+                    </div>
+                ` : ''}
+                
+                ${issuesHtml}
+                ${suggestionsHtml}
+            </div>
+        </div>
+    `;
+}
+
+let currentHeatmapView = 'back';
+let heatmapData = null;
+
+function initMuscleHeatmap() {
+    const generateBtn = document.getElementById('generate-heatmap-btn');
+    const frontViewBtn = document.getElementById('front-view-btn');
+    const backViewBtn = document.getElementById('back-view-btn');
+    const workoutDate = document.getElementById('workout-date');
+    
+    if (workoutDate) {
+        const today = new Date().toISOString().split('T')[0];
+        workoutDate.value = today;
+    }
+    
+    if (generateBtn) {
+        generateBtn.addEventListener('click', generateHeatmap);
+    }
+    
+    if (frontViewBtn) {
+        frontViewBtn.addEventListener('click', function() {
+            currentHeatmapView = 'front';
+            updateHeatmapView();
+        });
+    }
+    
+    if (backViewBtn) {
+        backViewBtn.addEventListener('click', function() {
+            currentHeatmapView = 'back';
+            updateHeatmapView();
+        });
+    }
+}
+
+async function generateHeatmap() {
+    const fatigueLevel = document.querySelector('input[name="fatigue-level"]:checked');
+    const generateBtn = document.getElementById('generate-heatmap-btn');
+    
+    if (!fatigueLevel) {
+        showToast('请选择整体疲惫程度', 'error');
+        return;
+    }
+    
+    const selectedMuscles = [];
+    const muscleCheckboxes = document.querySelectorAll('#muscle-heatmap input[type="checkbox"]:checked');
+    muscleCheckboxes.forEach(checkbox => {
+        selectedMuscles.push(checkbox.value);
+    });
+    
+    if (selectedMuscles.length === 0) {
+        showToast('请至少选择一个主要锻炼部位', 'error');
+        return;
+    }
+    
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>生成中...';
+    
+    const formData = {
+        date: document.getElementById('workout-date').value,
+        duration_minutes: document.getElementById('workout-duration').value ? parseInt(document.getElementById('workout-duration').value) : null,
+        fatigue_level: parseInt(fatigueLevel.value),
+        muscles: selectedMuscles,
+        notes: document.getElementById('workout-notes').value || null
+    };
+    
+    try {
+        const response = await fetch('/api/heatmap/generate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            heatmapData = await response.json();
+            renderHeatmap();
+        } else {
+            const errorData = await response.json();
+            showToast(errorData.error || '生成热力图失败', 'error');
+        }
+    } catch (error) {
+        console.error('Error generating heatmap:', error);
+        showToast('生成热力图时出错，请重试', 'error');
+    }
+    
+    generateBtn.disabled = false;
+    generateBtn.innerHTML = '<i class="bi bi-fire me-2"></i>生成肌肉热力图';
+}
+
+function renderHeatmap() {
+    const heatmapContainer = document.getElementById('heatmap-container');
+    const heatmapLegend = document.getElementById('heatmap-legend');
+    const frontViewBtn = document.getElementById('front-view-btn');
+    const backViewBtn = document.getElementById('back-view-btn');
+    
+    frontViewBtn.disabled = false;
+    backViewBtn.disabled = false;
+    heatmapLegend.style.display = 'block';
+    
+    updateHeatmapView();
+}
+
+function updateHeatmapView() {
+    if (!heatmapData) return;
+    
+    const heatmapContainer = document.getElementById('heatmap-container');
+    const frontViewBtn = document.getElementById('front-view-btn');
+    const backViewBtn = document.getElementById('back-view-btn');
+    
+    if (currentHeatmapView === 'front') {
+        frontViewBtn.className = 'btn btn-primary btn-sm';
+        backViewBtn.className = 'btn btn-outline-secondary btn-sm';
+    } else {
+        frontViewBtn.className = 'btn btn-outline-primary btn-sm';
+        backViewBtn.className = 'btn btn-secondary btn-sm';
+    }
+    
+    const muscleFatigue = heatmapData.muscle_fatigue || {};
+    
+    heatmapContainer.innerHTML = `
+        <div class="muscle-diagram position-relative" id="heatmap-${currentHeatmapView}-view">
+            ${getSvgWithHeatmap(currentHeatmapView, muscleFatigue)}
+        </div>
+        
+        <div class="mt-3">
+            <h6><i class="bi bi-info-circle me-2"></i>疲劳程度说明：</h6>
+            <div class="row">
+                ${Object.entries(muscleFatigue).map(([muscle, data]) => `
+                    <div class="col-md-4 mb-2">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2" style="width: 20px; height: 20px; background-color: ${getHeatmapColor(data.level)}; border-radius: 4px;"></div>
+                            <span>${muscle}：${getFatigueLevelText(data.level)}</span>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
+}
+
+function getSvgWithHeatmap(view, muscleFatigue) {
+    const frontMuscles = {
+        '胸大肌': ['muscle-pectoralis-major', 'muscle-pectoralis-minor-left', 'muscle-pectoralis-minor-right', 'muscle-serratus-anterior-left', 'muscle-serratus-anterior-right'],
+        '三角肌': ['muscle-deltoids-left', 'muscle-deltoids-right'],
+        '肱二头肌': ['muscle-biceps-left', 'muscle-biceps-right'],
+        '腹肌': ['muscle-abdominals', 'muscle-obliques-left', 'muscle-obliques-right'],
+        '股四头肌': ['muscle-quadriceps-left', 'muscle-quadriceps-right'],
+        '小腿肌': ['muscle-calf-left', 'muscle-calf-right', 'muscle-tibialis-anterior-left', 'muscle-tibialis-anterior-right']
+    };
+    
+    const backMuscles = {
+        '背阔肌': ['muscle-trapezius', 'muscle-latissimus-dorsi-left', 'muscle-latissimus-dorsi-right', 'muscle-latissimus-dorsi-main', 'muscle-erector-spinae', 'muscle-rhomboids', 'muscle-infraspinatus-left', 'muscle-infraspinatus-right', 'muscle-teres-major-left', 'muscle-teres-major-right', 'muscle-levator-scapulae-left', 'muscle-levator-scapulae-right'],
+        '三角肌': ['muscle-deltoids-back-left', 'muscle-deltoids-back-right'],
+        '肱三头肌': ['muscle-triceps-left', 'muscle-triceps-right'],
+        '臀大肌': ['muscle-gluteus-maximus-left', 'muscle-gluteus-maximus-right', 'muscle-gluteus-medius-left', 'muscle-gluteus-medius-right'],
+        '腘绳肌': ['muscle-hamstrings-left', 'muscle-hamstrings-right', 'muscle-biceps-femoris-left', 'muscle-biceps-femoris-right'],
+        '小腿肌': ['muscle-calf-back-left', 'muscle-calf-back-right', 'muscle-gastrocnemius-left', 'muscle-gastrocnemius-right', 'muscle-soleus-left', 'muscle-soleus-right']
+    };
+    
+    const muscleMap = view === 'front' ? frontMuscles : backMuscles;
+    
+    let svgContent = view === 'front' 
+        ? document.getElementById('front-body-svg')?.outerHTML 
+        : document.getElementById('back-body-svg')?.outerHTML;
+    
+    if (!svgContent) {
+        return `
+            <div class="alert alert-info text-center">
+                <i class="bi bi-thermometer" style="font-size: 3rem;"></i>
+                <p class="mt-2 mb-0">热力图已生成，切换视图查看前后对比</p>
+            </div>
+        `;
+    }
+    
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(svgContent, 'image/svg+xml');
+    const svg = doc.querySelector('svg');
+    
+    Object.entries(muscleMap).forEach(([muscleName, elementIds]) => {
+        const fatigueData = muscleFatigue[muscleName];
+        const color = fatigueData ? getHeatmapColor(fatigueData.level) : '#90EE90';
+        const opacity = fatigueData ? 0.7 + (fatigueData.level * 0.075) : 0.4;
+        
+        elementIds.forEach(id => {
+            const element = svg.getElementById(id);
+            if (element) {
+                const shapes = element.querySelectorAll('ellipse, rect, path');
+                shapes.forEach(shape => {
+                    shape.style.fill = color;
+                    shape.style.opacity = opacity;
+                });
+            }
+        });
+    });
+    
+    return svg.outerHTML;
+}
+
+function getHeatmapColor(level) {
+    const colors = {
+        1: '#90EE90',
+        2: '#FFFF00',
+        3: '#FFA500',
+        4: '#FF4500',
+        5: '#8B0000'
+    };
+    return colors[level] || colors[1];
+}
+
+function getFatigueLevelText(level) {
+    const texts = {
+        1: '轻松',
+        2: '轻度疲劳',
+        3: '中度疲劳',
+        4: '重度疲劳',
+        5: '精疲力竭'
+    };
+    return texts[level] || '未知';
 }

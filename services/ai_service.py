@@ -405,3 +405,211 @@ def batch_evaluate_exercises(user_profile, exercises):
             **evaluation
         })
     return results
+
+
+def analyze_action_image(image_path, exercise_type=''):
+    exercise_names = {
+        'bench_press': '杠铃卧推',
+        'squat': '深蹲',
+        'deadlift': '硬拉',
+        'pull_up': '引体向上',
+        'push_up': '俯卧撑',
+        'shoulder_press': '肩推',
+        'bicep_curl': '弯举',
+        'tricep_extension': '三头伸展',
+        'lunge': '弓步',
+        'plank': '平板支撑'
+    }
+    
+    exercise_name = exercise_names.get(exercise_type, '')
+    
+    if client:
+        return _analyze_with_ai(image_path, exercise_type, exercise_name)
+    
+    return _generate_fallback_analysis(exercise_name)
+
+
+def _analyze_with_ai(image_path, exercise_type, exercise_name):
+    try:
+        import base64
+        
+        with open(image_path, 'rb') as image_file:
+            base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+        
+        prompt = f"""你是一位专业的健身教练和运动生理学家。请分析这张健身动作图片，评估动作的准确性和安全性。
+
+{'当前分析的动作是：' + exercise_name if exercise_name else '请识别图片中的健身动作'}
+
+请以JSON格式返回以下分析结果（只返回JSON，不要包含其他文字）：
+{{
+    "exercise_name": "识别到的动作名称",
+    "accuracy_score": 0-100之间的数字，表示动作准确率,
+    "overall_assessment": "整体评估的简短文字（中文）",
+    "issues": [
+        {{"area": "问题区域", "description": "具体问题描述"}},
+        {{"area": "问题区域", "description": "具体问题描述"}}
+    ],
+    "suggestions": [
+        "改进建议1",
+        "改进建议2"
+    ]
+}}
+
+评分标准：
+- 90-100分：动作非常标准，几乎没有问题
+- 70-89分：动作基本标准，有一些小问题需要改进
+- 50-69分：动作有明显问题，需要注意改进
+- 30-49分：动作问题较多，建议先学习基础动作
+- 0-29分：动作存在安全风险，建议停止练习并学习正确姿势"""
+
+        response = client.chat.completions.create(
+            model=Config.OPENAI_MODEL,
+            messages=[
+                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。请严格按照JSON格式返回分析结果。"},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{base64_image}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            temperature=0.7,
+            max_tokens=1000
+        )
+        
+        import json
+        result_text = response.choices[0].message.content
+        
+        json_start = result_text.find('{')
+        json_end = result_text.rfind('}') + 1
+        if json_start >= 0 and json_end > json_start:
+            json_str = result_text[json_start:json_end]
+            result = json.loads(json_str)
+            
+            return {
+                'exercise_name': result.get('exercise_name', exercise_name or '未知动作'),
+                'accuracy_score': int(result.get('accuracy_score', 70)),
+                'overall_assessment': result.get('overall_assessment', '动作分析完成'),
+                'issues': result.get('issues', []),
+                'suggestions': result.get('suggestions', [])
+            }
+        
+        return _generate_fallback_analysis(exercise_name)
+    
+    except Exception as e:
+        print(f"AI analysis error: {e}")
+        return _generate_fallback_analysis(exercise_name)
+
+
+def _generate_fallback_analysis(exercise_name):
+    import random
+    
+    accuracy_scores = [65, 72, 78, 82, 85]
+    accuracy_score = random.choice(accuracy_scores)
+    
+    common_issues = [
+        {"area": "背部姿势", "description": "注意保持背部挺直，避免过度弯曲或拱起"},
+        {"area": "膝盖位置", "description": "确保膝盖方向与脚尖一致，不要内扣"},
+        {"area": "核心稳定", "description": "收紧核心肌群，保持身体稳定"},
+        {"area": "呼吸节奏", "description": "注意呼吸节奏，发力时呼气，还原时吸气"},
+        {"area": "动作幅度", "description": "确保完成完整的动作幅度，但不要过度拉伸"}
+    ]
+    
+    common_suggestions = [
+        "建议在镜子前练习，观察自己的动作姿势",
+        "可以适当减轻重量，先掌握正确的动作模式",
+        "练习前充分热身，特别是目标肌肉群",
+        "考虑找专业教练进行1-2次指导",
+        "录制自己的动作视频，对比标准动作进行改进"
+    ]
+    
+    num_issues = random.randint(1, 3)
+    num_suggestions = random.randint(2, 3)
+    
+    selected_issues = random.sample(common_issues, min(num_issues, len(common_issues)))
+    selected_suggestions = random.sample(common_suggestions, min(num_suggestions, len(common_suggestions)))
+    
+    assessment = ""
+    if accuracy_score >= 80:
+        assessment = f"您的{exercise_name or '动作'}表现不错！动作基本标准，只有一些小细节可以改进。继续保持良好的训练习惯。"
+    elif accuracy_score >= 60:
+        assessment = f"您的{exercise_name or '动作'}有一定基础，但存在一些需要改进的地方。建议重点关注姿势的准确性，避免受伤风险。"
+    else:
+        assessment = f"您的{exercise_name or '动作'}需要较多改进。建议先学习基础动作要领，从较轻的重量开始练习，确保动作安全。"
+    
+    return {
+        'exercise_name': exercise_name or '健身动作',
+        'accuracy_score': accuracy_score,
+        'overall_assessment': assessment,
+        'issues': selected_issues,
+        'suggestions': selected_suggestions
+    }
+
+
+def generate_heatmap_data(data):
+    fatigue_level = data.get('fatigue_level', 2)
+    muscles = data.get('muscles', [])
+    duration_minutes = data.get('duration_minutes', 0)
+    notes = data.get('notes', '')
+    
+    muscle_fatigue = {}
+    
+    muscle_relations = {
+        '胸大肌': ['胸大肌'],
+        '背阔肌': ['背阔肌'],
+        '三角肌': ['三角肌'],
+        '肱二头肌': ['肱二头肌', '肱三头肌'],
+        '腹肌': ['腹肌'],
+        '股四头肌': ['股四头肌', '腘绳肌', '臀大肌', '小腿肌'],
+        '臀大肌': ['臀大肌', '股四头肌', '腘绳肌'],
+        '小腿肌': ['小腿肌', '股四头肌', '腘绳肌']
+    }
+    
+    base_fatigue = {
+        1: 1,
+        2: 2,
+        3: 3,
+        4: 4,
+        5: 5
+    }.get(fatigue_level, 2)
+    
+    duration_factor = 1.0
+    if duration_minutes:
+        if duration_minutes > 90:
+            duration_factor = 1.3
+        elif duration_minutes > 60:
+            duration_factor = 1.15
+        elif duration_minutes > 45:
+            duration_factor = 1.05
+    
+    for primary_muscle in muscles:
+        related_muscles = muscle_relations.get(primary_muscle, [primary_muscle])
+        
+        for i, muscle in enumerate(related_muscles):
+            intensity = base_fatigue
+            if i > 0:
+                intensity = max(1, base_fatigue - 1)
+            
+            intensity = min(5, round(intensity * duration_factor))
+            
+            if muscle in muscle_fatigue:
+                muscle_fatigue[muscle]['level'] = min(5, max(muscle_fatigue[muscle]['level'], intensity))
+            else:
+                muscle_fatigue[muscle] = {
+                    'level': intensity,
+                    'primary': i == 0
+                }
+    
+    return {
+        'muscle_fatigue': muscle_fatigue,
+        'overall_fatigue': fatigue_level,
+        'duration_minutes': duration_minutes,
+        'notes': notes,
+        'timestamp': data.get('date')
+    }

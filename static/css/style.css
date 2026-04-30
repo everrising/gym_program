@@ -594,3 +594,78 @@ section {
     margin-bottom: 10px;
     display: block;
 }
+
+.upload-area {
+    border: 2px dashed #ced4da;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    background-color: #f8f9fa;
+}
+
+.upload-area:hover {
+    border-color: #0d6efd;
+    background-color: #f0f7ff;
+}
+
+.upload-area.drag-over {
+    border-color: #0d6efd;
+    background-color: #e7f1ff;
+}
+
+.upload-icon {
+    margin-bottom: 15px;
+}
+
+.heatmap-view-btn.active {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.heatmap-container {
+    position: relative;
+}
+
+.heatmap-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin-top: 15px;
+}
+
+.heatmap-legend-color {
+    width: 30px;
+    height: 20px;
+}
+
+.muscle-fatigue-info {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.muscle-fatigue-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    margin-right: 8px;
+}
+
+.form-check-input:checked {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+@media (max-width: 768px) {
+    .upload-area {
+        padding: 30px 15px;
+    }
+    
+    .heatmap-legend {
+        flex-wrap: wrap;
+    }
+}
