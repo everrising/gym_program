@@ -1417,6 +1417,7 @@
                     <div class="comment-input-section">
                         <input type="text" class="comment-input" placeholder="添加评论..." 
                                id="comment-input-${post.id}"
+                               oninput="updateCommentButton(${post.id})"
                                onkeypress="handleCommentKeyPress(event, ${post.id})">
                         <button class="comment-submit-btn" id="comment-submit-${post.id}" 
                                 onclick="submitComment(${post.id})" disabled>发布</button>
@@ -1425,14 +1426,22 @@
             `;
         }
         
-        function handleCommentKeyPress(event, postId) {
+        function updateCommentButton(postId) {
             const input = document.getElementById(`comment-input-${postId}`);
             const submitBtn = document.getElementById(`comment-submit-${postId}`);
             
-            submitBtn.disabled = !input.value.trim();
-            
-            if (event.key === 'Enter' && input.value.trim()) {
-                submitComment(postId);
+            if (input && submitBtn) {
+                submitBtn.disabled = !input.value.trim();
+            }
+        }
+        
+        function handleCommentKeyPress(event, postId) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const input = document.getElementById(`comment-input-${postId}`);
+                if (input && input.value.trim()) {
+                    submitComment(postId);
+                }
             }
         }
         
@@ -1602,6 +1611,7 @@
                                 <div class="comment-input-section border-top">
                                     <input type="text" class="comment-input" placeholder="添加评论..." 
                                            id="detail-comment-input-${post.id}"
+                                           oninput="updateDetailCommentButton(${post.id})"
                                            onkeypress="handleDetailCommentKeyPress(event, ${post.id})">
                                     <button class="comment-submit-btn" id="detail-comment-submit-${post.id}" 
                                             onclick="submitDetailComment(${post.id})" disabled>发布</button>
@@ -1613,14 +1623,22 @@
             });
         }
         
-        function handleDetailCommentKeyPress(event, postId) {
+        function updateDetailCommentButton(postId) {
             const input = document.getElementById(`detail-comment-input-${postId}`);
             const submitBtn = document.getElementById(`detail-comment-submit-${postId}`);
             
-            submitBtn.disabled = !input.value.trim();
-            
-            if (event.key === 'Enter' && input.value.trim()) {
-                submitDetailComment(postId);
+            if (input && submitBtn) {
+                submitBtn.disabled = !input.value.trim();
+            }
+        }
+        
+        function handleDetailCommentKeyPress(event, postId) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                const input = document.getElementById(`detail-comment-input-${postId}`);
+                if (input && input.value.trim()) {
+                    submitDetailComment(postId);
+                }
             }
         }
         
