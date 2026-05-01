@@ -6,6 +6,7 @@
     <title>健身助手 - 肌肉锻炼指南</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -17,7 +18,13 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link active" href="#muscle-map">肌肉地图</a>
+                        <a class="nav-link" href="#action-analysis">动作分析</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#muscle-heatmap">肌肉热力图</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#muscle-map">肌肉地图</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#user-profile">个人档案</a>
@@ -25,12 +32,246 @@
                     <li class="nav-item">
                         <a class="nav-link" href="#workout-plan">锻炼计划</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#workout-history">打卡记录</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/community" style="background-color: rgba(255,255,255,0.1); border-radius: 6px; margin-left: 8px;">
+                            <i class="bi bi-people-fill me-1"></i>健身社区
+                        </a>
+                    </li>
                 </ul>
             </div>
         </div>
     </nav>
 
     <div class="container mt-4">
+        <section id="action-analysis" class="mb-5">
+            <h2 class="mb-4 text-center">动作分析助手</h2>
+            <p class="text-center text-muted mb-4">上传您的锻炼视频或图片，AI将为您分析动作是否准确合理</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">📷 上传锻炼内容进行分析</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="upload-area" id="upload-area">
+                                        <div class="upload-icon">
+                                            <i class="bi bi-cloud-upload" style="font-size: 3rem; color: #0d6efd;"></i>
+                                        </div>
+                                        <h5 class="mt-3">拖拽文件到此处或点击上传</h5>
+                                        <p class="text-muted">支持图片（JPG、PNG、GIF）和视频（MP4、MOV、AVI）</p>
+                                        <input type="file" id="file-upload" accept="image/*,video/*" style="display: none;">
+                                        <button class="btn btn-primary mt-3" id="choose-file-btn">
+                                            <i class="bi bi-folder2-open me-2"></i>选择文件
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <label for="exercise-type" class="form-label">选择锻炼动作类型（可选）</label>
+                                        <select class="form-select" id="exercise-type">
+                                            <option value="">自动识别</option>
+                                            <option value="bench_press">杠铃卧推</option>
+                                            <option value="squat">深蹲</option>
+                                            <option value="deadlift">硬拉</option>
+                                            <option value="pull_up">引体向上</option>
+                                            <option value="push_up">俯卧撑</option>
+                                            <option value="shoulder_press">肩推</option>
+                                            <option value="bicep_curl">弯举</option>
+                                            <option value="tricep_extension">三头伸展</option>
+                                            <option value="lunge">弓步</option>
+                                            <option value="plank">平板支撑</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div id="file-preview" class="mt-3" style="display: none;">
+                                        <h6>已选择文件：</h6>
+                                        <div class="alert alert-info" id="file-info"></div>
+                                        <button class="btn btn-outline-danger btn-sm" id="remove-file-btn">
+                                            <i class="bi bi-x-circle me-1"></i>移除
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <button class="btn btn-success btn-lg w-100" id="analyze-btn" disabled>
+                                            <i class="bi bi-robot me-2"></i>开始分析
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="card bg-light">
+                                        <div class="card-header">
+                                            <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>分析结果</h6>
+                                        </div>
+                                        <div class="card-body" id="analysis-result">
+                                            <div class="alert alert-info text-center">
+                                                <i class="bi bi-lightbulb" style="font-size: 2rem;"></i>
+                                                <p class="mt-2 mb-0">上传文件后，AI将为您分析动作的准确性</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="muscle-heatmap" class="mb-5">
+            <h2 class="mb-4 text-center">肌肉热力图</h2>
+            <p class="text-center text-muted mb-4">输入您今天的健身状态和疲惫程度，查看肌肉疲劳分布</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">🔥 今日健身状态评估</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="workout-date" class="form-label">锻炼日期</label>
+                                        <input type="date" class="form-control" id="workout-date">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="workout-duration" class="form-label">锻炼时长（分钟）</label>
+                                        <input type="number" class="form-control" id="workout-duration" min="0" max="300" placeholder="例如：60">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">整体疲惫程度</label>
+                                        <div class="d-flex justify-content-between">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="fatigue-level" id="fatigue-1" value="1">
+                                                <label class="form-check-label" for="fatigue-1">
+                                                    <span class="text-success">😌 轻松</span>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="fatigue-level" id="fatigue-2" value="2">
+                                                <label class="form-check-label" for="fatigue-2">
+                                                    <span class="text-primary">😊 适度</span>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="fatigue-level" id="fatigue-3" value="3">
+                                                <label class="form-check-label" for="fatigue-3">
+                                                    <span class="text-warning">😓 疲劳</span>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="fatigue-level" id="fatigue-4" value="4">
+                                                <label class="form-check-label" for="fatigue-4">
+                                                    <span class="text-danger">💪 精疲力竭</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">主要锻炼部位（可多选）</label>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-chest" value="胸大肌">
+                                                    <label class="form-check-label" for="muscle-chest">胸部</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-back" value="背阔肌">
+                                                    <label class="form-check-label" for="muscle-back">背部</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-shoulders" value="三角肌">
+                                                    <label class="form-check-label" for="muscle-shoulders">肩部</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-arms" value="肱二头肌">
+                                                    <label class="form-check-label" for="muscle-arms">手臂</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-abs" value="腹肌">
+                                                    <label class="form-check-label" for="muscle-abs">核心</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-legs" value="股四头肌">
+                                                    <label class="form-check-label" for="muscle-legs">腿部</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-glutes" value="臀大肌">
+                                                    <label class="form-check-label" for="muscle-glutes">臀部</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="muscle-calves" value="小腿肌">
+                                                    <label class="form-check-label" for="muscle-calves">小腿</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="workout-notes" class="form-label">锻炼备注（可选）</label>
+                                        <textarea class="form-control" id="workout-notes" rows="2" placeholder="例如：今天主要练胸，感觉卧推时左肩有点酸..."></textarea>
+                                    </div>
+                                    
+                                    <button class="btn btn-danger btn-lg w-100" id="generate-heatmap-btn">
+                                        <i class="bi bi-fire me-2"></i>生成肌肉热力图
+                                    </button>
+                                </div>
+                                
+                                <div class="col-md-8">
+                                    <div class="card bg-light">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0"><i class="bi bi-thermometer-half me-2"></i>肌肉疲劳热力图</h6>
+                                            <div class="d-flex gap-2">
+                                                <button class="btn btn-outline-primary btn-sm" id="front-view-btn" disabled>
+                                                    <i class="bi bi-person me-1"></i>前面
+                                                </button>
+                                                <button class="btn btn-outline-secondary btn-sm" id="back-view-btn">
+                                                    <i class="bi bi-person-fill me-1"></i>后面
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="card-body text-center">
+                                            <div id="heatmap-container">
+                                                <div class="alert alert-info">
+                                                    <i class="bi bi-thermometer" style="font-size: 2rem;"></i>
+                                                    <p class="mt-2 mb-0">填写左侧的健身状态，然后点击"生成肌肉热力图"</p>
+                                                </div>
+                                            </div>
+                                            
+                                            <div id="heatmap-legend" class="mt-3" style="display: none;">
+                                                <div class="d-flex justify-content-center align-items-center">
+                                                    <span class="me-2">轻松</span>
+                                                    <div class="d-flex">
+                                                        <div style="width: 30px; height: 20px; background-color: #90EE90;"></div>
+                                                        <div style="width: 30px; height: 20px; background-color: #FFFF00;"></div>
+                                                        <div style="width: 30px; height: 20px; background-color: #FFA500;"></div>
+                                                        <div style="width: 30px; height: 20px; background-color: #FF4500;"></div>
+                                                        <div style="width: 30px; height: 20px; background-color: #8B0000;"></div>
+                                                    </div>
+                                                    <span class="ms-2">精疲力竭</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
         <section id="muscle-map" class="mb-5">
             <h2 class="mb-4 text-center">人体肌肉地图</h2>
             <p class="text-center text-muted mb-4">点击身体各部位肌肉，了解详细的锻炼方法</p>
@@ -43,12 +284,7 @@
                         </div>
                         <div class="card-body p-0">
                             <div class="muscle-diagram position-relative" id="front-view">
-                                <img src="{{ url_for('static', filename='images/human-body-front.svg') }}" 
-                                     alt="人体前面视图" 
-                                     class="img-fluid"
-                                     usemap="#front-muscles"
-                                     id="front-img">
-                                <map name="front-muscles" id="front-map"></map>
+                                {% include 'images/human-body-front.svg' %}
                             </div>
                         </div>
                     </div>
@@ -61,12 +297,7 @@
                         </div>
                         <div class="card-body p-0">
                             <div class="muscle-diagram position-relative" id="back-view">
-                                <img src="{{ url_for('static', filename='images/human-body-back.svg') }}" 
-                                     alt="人体后面视图" 
-                                     class="img-fluid"
-                                     usemap="#back-muscles"
-                                     id="back-img">
-                                <map name="back-muscles" id="back-map"></map>
+                                {% include 'images/human-body-back.svg' %}
                             </div>
                         </div>
                     </div>
@@ -195,9 +426,14 @@
                         <div class="card-header bg-warning text-dark">
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">锻炼计划</h5>
-                                <button id="generate-plan-btn" class="btn btn-dark btn-sm">
-                                    🤖 生成计划
-                                </button>
+                                <div class="d-flex gap-2">
+                                    <button id="log-workout-btn" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#workoutLogModal">
+                                        📝 今日打卡
+                                    </button>
+                                    <button id="generate-plan-btn" class="btn btn-dark btn-sm">
+                                        🤖 生成计划
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="card-body">
@@ -209,6 +445,33 @@
                                 <div class="alert alert-info">
                                     <h6>说明</h6>
                                     <p class="mb-0">请先填写上方的个人身体档案，然后点击"生成计划"按钮，AI将为您生成专属的个性化锻炼计划。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workout-history" class="mb-5">
+            <h2 class="mb-4 text-center">锻炼打卡记录</h2>
+            <p class="text-center text-muted mb-4">查看您的锻炼历史和打卡记录</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">打卡历史</h5>
+                                <button id="refresh-logs-btn" class="btn btn-light btn-sm">
+                                    🔄 刷新
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="workout-logs-container">
+                                <div class="alert alert-info text-center">
+                                    暂无打卡记录，点击"今日打卡"开始记录您的锻炼！
                                 </div>
                             </div>
                         </div>
@@ -230,6 +493,74 @@
                     <hr>
                     <h5 class="mb-3">相关锻炼动作</h5>
                     <div id="exercises-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="workoutLogModal" tabindex="-1" aria-labelledby="workoutLogModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="workoutLogModalLabel">📝 今日健身打卡</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="workout-log-form">
+                        <div class="mb-3">
+                            <label for="log-date" class="form-label">日期</label>
+                            <input type="date" class="form-control" id="log-date" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="log-workout-plan" class="form-label">今日锻炼计划 <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="log-workout-plan" rows="3" required placeholder="例如：胸部训练 - 杠铃卧推4组、上斜哑铃飞鸟3组..."></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="log-duration" class="form-label">锻炼时长 (分钟)</label>
+                                <input type="number" class="form-control" id="log-duration" min="1" placeholder="例如：60">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="log-calories" class="form-label">消耗卡路里</label>
+                                <input type="number" class="form-control" id="log-calories" min="0" placeholder="例如：300">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="log-exercises-completed" class="form-label">完成的动作</label>
+                            <textarea class="form-control" id="log-exercises-completed" rows="2" placeholder="记录今天完成了哪些动作，例如：杠铃卧推 4组x12次..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="log-notes" class="form-label">备注</label>
+                            <textarea class="form-control" id="log-notes" rows="2" placeholder="今天的感受、需要改进的地方等..."></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                💪 提交打卡
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="videoModal" tabindex="-1" aria-labelledby="videoModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title" id="videoModalLabel">
+                        <i class="bi bi-play-circle"></i> <span id="video-title">教学视频</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="video-container" class="ratio ratio-16x9">
+                    </div>
                 </div>
             </div>
         </div>
