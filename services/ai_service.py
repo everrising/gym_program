@@ -1,14 +1,353 @@
 import os
-from openai import OpenAI
+import json
+import base64
 from config import Config
 
-client = None
+def get_llm_client():
+    provider = Config.LLM_PROVIDER.lower()
+    
+    if provider == 'openai':
+        return OpenAIClient()
+    elif provider == 'qwen':
+        return QwenClient()
+    elif provider == 'baidu':
+        return BaiduClient()
+    elif provider == 'zhipu':
+        return ZhipuClient()
+    else:
+        return OpenAIClient()
 
-if Config.OPENAI_API_KEY:
-    client = OpenAI(api_key=Config.OPENAI_API_KEY)
+
+class BaseLLMClient:
+    def __init__(self):
+        self.available = False
+        self._check_availability()
+    
+    def _check_availability(self):
+        raise NotImplementedError
+    
+    def chat(self, messages, model=None, temperature=0.7, max_tokens=2000):
+        raise NotImplementedError
+    
+    def generate_text(self, system_prompt, user_prompt, temperature=0.7, max_tokens=2000):
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt}
+        ]
+        return self.chat(messages, temperature=temperature, max_tokens=max_tokens)
+    
+    def analyze_image(self, image_path, prompt, exercise_type=''):
+        raise NotImplementedError
+
+
+class OpenAIClient(BaseLLMClient):
+    def __init__(self):
+        self.client = None
+        self.model = Config.OPENAI_MODEL
+        super().__init__()
+    
+    def _check_availability(self):
+        if Config.OPENAI_API_KEY:
+            try:
+                from openai import OpenAI
+                kwargs = {'api_key': Config.OPENAI_API_KEY}
+                if Config.OPENAI_BASE_URL:
+                    kwargs['base_url'] = Config.OPENAI_BASE_URL
+                self.client = OpenAI(**kwargs)
+                self.available = True
+            except ImportError:
+                self.available = False
+        else:
+            self.available = False
+    
+    def chat(self, messages, model=None, temperature=0.7, max_tokens=2000):
+        if not self.available:
+            return None
+        
+        try:
+            response = self.client.chat.completions.create(
+                model=model or self.model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
+            return response.choices[0].message.content
+        except Exception as e:
+            print(f"OpenAI chat error: {e}")
+            return None
+    
+    def analyze_image(self, image_path, prompt, exercise_type=''):
+        if not self.available:
+            return None
+        
+        try:
+            with open(image_path, 'rb') as image_file:
+                base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+            
+            messages = [
+                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。"},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{base64_image}"
+                            }
+                        }
+                    ]
+                }
+            ]
+            
+            return self.chat(messages, max_tokens=1000)
+        except Exception as e:
+            print(f"OpenAI image analysis error: {e}")
+            return None
+
+
+class QwenClient(BaseLLMClient):
+    def __init__(self):
+        self.client = None
+        self.model = Config.QWEN_MODEL
+        super().__init__()
+    
+    def _check_availability(self):
+        if Config.QWEN_API_KEY:
+            try:
+                from openai import OpenAI
+                self.client = OpenAI(
+                    api_key=Config.QWEN_API_KEY,
+                    base_url=Config.QWEN_BASE_URL
+                )
+                self.available = True
+            except ImportError:
+                self.available = False
+        else:
+            self.available = False
+    
+    def chat(self, messages, model=None, temperature=0.7, max_tokens=2000):
+        if not self.available:
+            return None
+        
+        try:
+            response = self.client.chat.completions.create(
+                model=model or self.model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
+            return response.choices[0].message.content
+        except Exception as e:
+            print(f"Qwen chat error: {e}")
+            return None
+    
+    def analyze_image(self, image_path, prompt, exercise_type=''):
+        if not self.available:
+            return None
+        
+        try:
+            with open(image_path, 'rb') as image_file:
+                base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+            
+            messages = [
+                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。"},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{base64_image}"
+                            }
+                        }
+                    ]
+                }
+            ]
+            
+            return self.chat(messages, max_tokens=1000)
+        except Exception as e:
+            print(f"Qwen image analysis error: {e}")
+            return None
+
+
+class ZhipuClient(BaseLLMClient):
+    def __init__(self):
+        self.client = None
+        self.model = Config.ZHIPU_MODEL
+        super().__init__()
+    
+    def _check_availability(self):
+        if Config.ZHIPU_API_KEY:
+            try:
+                from openai import OpenAI
+                self.client = OpenAI(
+                    api_key=Config.ZHIPU_API_KEY,
+                    base_url=Config.ZHIPU_BASE_URL
+                )
+                self.available = True
+            except ImportError:
+                self.available = False
+        else:
+            self.available = False
+    
+    def chat(self, messages, model=None, temperature=0.7, max_tokens=2000):
+        if not self.available:
+            return None
+        
+        try:
+            response = self.client.chat.completions.create(
+                model=model or self.model,
+                messages=messages,
+                temperature=temperature,
+                max_tokens=max_tokens
+            )
+            return response.choices[0].message.content
+        except Exception as e:
+            print(f"Zhipu chat error: {e}")
+            return None
+    
+    def analyze_image(self, image_path, prompt, exercise_type=''):
+        if not self.available:
+            return None
+        
+        try:
+            with open(image_path, 'rb') as image_file:
+                base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+            
+            messages = [
+                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。"},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{base64_image}"
+                            }
+                        }
+                    ]
+                }
+            ]
+            
+            return self.chat(messages, max_tokens=1000)
+        except Exception as e:
+            print(f"Zhipu image analysis error: {e}")
+            return None
+
+
+class BaiduClient(BaseLLMClient):
+    def __init__(self):
+        self.access_token = None
+        self.model = Config.BAIDU_MODEL
+        super().__init__()
+    
+    def _check_availability(self):
+        if Config.BAIDU_API_KEY and Config.BAIDU_SECRET_KEY:
+            self._get_access_token()
+            self.available = self.access_token is not None
+        else:
+            self.available = False
+    
+    def _get_access_token(self):
+        import requests
+        try:
+            url = "https://aip.baidubce.com/oauth/2.0/token"
+            params = {
+                'grant_type': 'client_credentials',
+                'client_id': Config.BAIDU_API_KEY,
+                'client_secret': Config.BAIDU_SECRET_KEY
+            }
+            response = requests.post(url, params=params)
+            result = response.json()
+            self.access_token = result.get('access_token')
+        except Exception as e:
+            print(f"Baidu access token error: {e}")
+            self.access_token = None
+    
+    def chat(self, messages, model=None, temperature=0.7, max_tokens=2000):
+        if not self.available or not self.access_token:
+            return None
+        
+        import requests
+        try:
+            model_map = {
+                'ernie-3.5': 'ernie-3.5-8k',
+                'ernie-4.0': 'ernie-4.0-8k',
+                'ernie-speed': 'ernie-speed-128k'
+            }
+            endpoint = model_map.get(model or self.model, 'ernie-3.5-8k')
+            
+            url = f"https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/{endpoint}?access_token={self.access_token}"
+            
+            payload = {
+                'messages': messages,
+                'temperature': temperature,
+                'max_output_tokens': max_tokens
+            }
+            
+            response = requests.post(url, json=payload)
+            result = response.json()
+            
+            return result.get('result')
+        except Exception as e:
+            print(f"Baidu chat error: {e}")
+            return None
+    
+    def analyze_image(self, image_path, prompt, exercise_type=''):
+        if not self.available or not self.access_token:
+            return None
+        
+        import requests
+        try:
+            with open(image_path, 'rb') as image_file:
+                base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+            
+            url = f"https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/ernie-3.5-8k?access_token={self.access_token}"
+            
+            messages = [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": f"data:image/jpeg;base64,{base64_image}"
+                        }
+                    ]
+                }
+            ]
+            
+            payload = {
+                'messages': messages,
+                'temperature': 0.7,
+                'max_output_tokens': 1000
+            }
+            
+            response = requests.post(url, json=payload)
+            result = response.json()
+            
+            return result.get('result')
+        except Exception as e:
+            print(f"Baidu image analysis error: {e}")
+            return None
+
+
+_llm_client = None
+
+def get_client():
+    global _llm_client
+    if _llm_client is None:
+        _llm_client = get_llm_client()
+    return _llm_client
+
 
 def generate_workout_plan(user_profile):
-    if not client:
+    client = get_client()
+    
+    if not client.available:
         return _generate_fallback_plan(user_profile)
     
     bmi = user_profile.get_bmi()
@@ -42,20 +381,13 @@ def generate_workout_plan(user_profile):
 请用中文回复，格式清晰，内容详细。
 """
     
-    try:
-        response = client.chat.completions.create(
-            model=Config.OPENAI_MODEL,
-            messages=[
-                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。"},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.7,
-            max_tokens=2000
-        )
-        
-        return response.choices[0].message.content
-    except Exception as e:
-        return _generate_fallback_plan(user_profile)
+    system_prompt = "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。"
+    result = client.generate_text(system_prompt, prompt, max_tokens=2000)
+    
+    if result:
+        return result
+    return _generate_fallback_plan(user_profile)
+
 
 def _get_bmi_status(bmi):
     if not bmi:
@@ -68,6 +400,7 @@ def _get_bmi_status(bmi):
         return "体重偏重"
     else:
         return "肥胖"
+
 
 def _generate_fallback_plan(user_profile):
     bmi = user_profile.get_bmi()
@@ -128,12 +461,14 @@ def _generate_fallback_plan(user_profile):
 - 如果有健康问题，请咨询医生后再开始锻炼
 
 ---
-注意：这是基础版计划。如需更个性化的专业计划，请配置OpenAI API密钥启用AI智能计划生成功能。
+注意：这是基础版计划。如需更个性化的专业计划，请配置大模型API密钥启用AI智能计划生成功能。
 """
 
 
 def evaluate_exercise_difficulty(user_profile, exercise):
-    if not client:
+    client = get_client()
+    
+    if not client.available:
         return _generate_fallback_evaluation(user_profile, exercise)
     
     bmi = user_profile.get_bmi()
@@ -181,36 +516,26 @@ def evaluate_exercise_difficulty(user_profile, exercise):
 注意：评估难度时要考虑用户的健身水平和身体状况，评估推荐程度时要考虑用户的健身目标和可用器材。
 """
     
-    try:
-        response = client.chat.completions.create(
-            model=Config.OPENAI_MODEL,
-            messages=[
-                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。请严格按照JSON格式返回评估结果。"},
-                {"role": "user", "content": prompt}
-            ],
-            temperature=0.7,
-            max_tokens=500
-        )
-        
-        import json
-        result_text = response.choices[0].message.content
-        
-        json_start = result_text.find('{')
-        json_end = result_text.rfind('}') + 1
-        if json_start >= 0 and json_end > json_start:
-            json_str = result_text[json_start:json_end]
-            result = json.loads(json_str)
-            return {
-                'difficulty_score': float(result.get('difficulty_score', 3.0)),
-                'recommendation_score': float(result.get('recommendation_score', 3.0)),
-                'difficulty_explanation': result.get('difficulty_explanation', '根据动作难度评估'),
-                'recommendation_explanation': result.get('recommendation_explanation', '根据用户情况推荐')
-            }
-        
-        return _generate_fallback_evaluation(user_profile, exercise)
-    except Exception as e:
-        print(f"AI evaluation error: {e}")
-        return _generate_fallback_evaluation(user_profile, exercise)
+    system_prompt = "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。请严格按照JSON格式返回评估结果。"
+    result = client.generate_text(system_prompt, prompt, max_tokens=500)
+    
+    if result:
+        try:
+            json_start = result.find('{')
+            json_end = result.rfind('}') + 1
+            if json_start >= 0 and json_end > json_start:
+                json_str = result[json_start:json_end]
+                parsed = json.loads(json_str)
+                return {
+                    'difficulty_score': float(parsed.get('difficulty_score', 3.0)),
+                    'recommendation_score': float(parsed.get('recommendation_score', 3.0)),
+                    'difficulty_explanation': parsed.get('difficulty_explanation', '根据动作难度评估'),
+                    'recommendation_explanation': parsed.get('recommendation_explanation', '根据用户情况推荐')
+                }
+        except Exception as e:
+            print(f"AI evaluation parse error: {e}")
+    
+    return _generate_fallback_evaluation(user_profile, exercise)
 
 
 def _generate_fallback_evaluation(user_profile, exercise):
@@ -432,8 +757,10 @@ def analyze_action_image(image_path, exercise_type=''):
             'simulation_mode': False
         }
     
-    if client:
-        return _analyze_with_ai(image_path, exercise_type, exercise_name)
+    client = get_client()
+    
+    if client.available:
+        return _analyze_with_ai(image_path, exercise_type, exercise_name, client)
     
     return _generate_fallback_analysis(exercise_name, basic_validation)
 
@@ -497,14 +824,8 @@ def _basic_image_validation(image_path):
         }
 
 
-def _analyze_with_ai(image_path, exercise_type, exercise_name):
-    try:
-        import base64
-        
-        with open(image_path, 'rb') as image_file:
-            base64_image = base64.b64encode(image_file.read()).decode('utf-8')
-        
-        prompt = f"""你是一位专业的健身教练和运动生理学家。首先，请判断这张图片是否真的是健身动作照片。
+def _analyze_with_ai(image_path, exercise_type, exercise_name, client):
+    prompt = f"""你是一位专业的健身教练和运动生理学家。首先，请判断这张图片是否真的是健身动作照片。
 
 重要：首先进行内容验证：
 1. 如果图片显示的不是人在做健身动作（比如是风景、动物、食物、文字截图、卡通图等），请标记为无效图片
@@ -546,56 +867,36 @@ def _analyze_with_ai(image_path, exercise_type, exercise_name):
 - 50-69分：动作有明显问题，需要注意改进
 - 30-49分：动作问题较多，建议先学习基础动作
 - 0-29分：动作存在安全风险，建议停止练习并学习正确姿势"""
-
-        response = client.chat.completions.create(
-            model=Config.OPENAI_MODEL,
-            messages=[
-                {"role": "system", "content": "你是一位专业的健身教练，拥有丰富的运动生理学知识和实践经验。请严格按照JSON格式返回分析结果。"},
-                {
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{base64_image}"
-                            }
-                        }
-                    ]
-                }
-            ],
-            temperature=0.7,
-            max_tokens=1000
-        )
+    
+    try:
+        result = client.analyze_image(image_path, prompt, exercise_type)
         
-        import json
-        result_text = response.choices[0].message.content
-        
-        json_start = result_text.find('{')
-        json_end = result_text.rfind('}') + 1
-        if json_start >= 0 and json_end > json_start:
-            json_str = result_text[json_start:json_end]
-            result = json.loads(json_str)
-            
-            is_valid = result.get('is_valid', True)
-            
-            if not is_valid:
+        if result:
+            json_start = result.find('{')
+            json_end = result.rfind('}') + 1
+            if json_start >= 0 and json_end > json_start:
+                json_str = result[json_start:json_end]
+                parsed = json.loads(json_str)
+                
+                is_valid = parsed.get('is_valid', True)
+                
+                if not is_valid:
+                    return {
+                        'is_valid': False,
+                        'error_type': parsed.get('error_type', 'content_validation'),
+                        'error_message': parsed.get('error_message', '图片内容不符合健身动作分析要求'),
+                        'simulation_mode': False
+                    }
+                
                 return {
-                    'is_valid': False,
-                    'error_type': result.get('error_type', 'content_validation'),
-                    'error_message': result.get('error_message', '图片内容不符合健身动作分析要求'),
+                    'is_valid': True,
+                    'exercise_name': parsed.get('exercise_name', exercise_name or '未知动作'),
+                    'accuracy_score': int(parsed.get('accuracy_score', 70)),
+                    'overall_assessment': parsed.get('overall_assessment', '动作分析完成'),
+                    'issues': parsed.get('issues', []),
+                    'suggestions': parsed.get('suggestions', []),
                     'simulation_mode': False
                 }
-            
-            return {
-                'is_valid': True,
-                'exercise_name': result.get('exercise_name', exercise_name or '未知动作'),
-                'accuracy_score': int(result.get('accuracy_score', 70)),
-                'overall_assessment': result.get('overall_assessment', '动作分析完成'),
-                'issues': result.get('issues', []),
-                'suggestions': result.get('suggestions', []),
-                'simulation_mode': False
-            }
         
         return {
             'is_valid': False,
@@ -615,8 +916,6 @@ def _analyze_with_ai(image_path, exercise_type, exercise_name):
 
 
 def _generate_fallback_analysis(exercise_name, basic_validation=None):
-    import random
-    
     return {
         'is_valid': True,
         'simulation_mode': True,
@@ -625,9 +924,9 @@ def _generate_fallback_analysis(exercise_name, basic_validation=None):
         'overall_assessment': '⚠️ 模拟模式：当前未配置AI图像分析功能，无法进行真正的图像验证和动作分析。',
         'issues': [],
         'suggestions': [
-            '请在 .env 文件中配置 OPENAI_API_KEY 以启用真正的AI图像分析功能',
-            '配置后，系统将能够验证图片是否真的是健身动作照片',
-            '建议使用支持视觉能力的AI模型（如 gpt-4-vision-preview 或 gpt-4o）'
+            '请在 .env 文件中配置相应的 API 密钥以启用真正的AI图像分析功能',
+            '支持的大模型提供商：OpenAI、通义千问（阿里云）、文心一言（百度）、智谱AI',
+            '配置后，系统将能够验证图片是否真的是健身动作照片'
         ],
         'warning': '这是模拟模式，不代表真正的图像分析结果'
     }
@@ -693,4 +992,106 @@ def generate_heatmap_data(data):
         'duration_minutes': duration_minutes,
         'notes': notes,
         'timestamp': data.get('date')
+    }
+
+
+def summarize_video_content(exercise_name, video_description='', steps='', tips=''):
+    client = get_client()
+    
+    if not client.available:
+        return _generate_fallback_video_summary(exercise_name, video_description, steps, tips)
+    
+    prompt = f"""
+你是一位专业的健身教练和视频内容分析专家。请根据以下关于健身动作的信息，为这个动作的教学视频生成一份详细的总结讲解。
+
+动作名称：{exercise_name}
+{('动作描述：' + video_description) if video_description else ''}
+{('动作步骤：' + steps) if steps else ''}
+{('技巧提示：' + tips) if tips else ''}
+
+请生成一份详细的视频总结，需要包含以下内容：
+
+1. 【动作概述】简要介绍这个动作主要锻炼哪些肌肉群，以及这个动作的特点和优势
+2. 【准备阶段】在开始动作前需要做哪些准备（姿势、呼吸、器材设置等）
+3. 【动作阶段】详细讲解每个动作阶段的要点：
+   - 离心阶段（下放/伸展）的动作要领和注意事项
+   - 向心阶段（收缩/发力）的动作要领和注意事项
+   - 顶峰收缩的要点
+4. 【常见错误】列出初学者容易犯的错误以及如何避免
+5. 【呼吸技巧】讲解在动作过程中应该如何配合呼吸
+6. 【进阶技巧】对于有一定基础的练习者，有哪些可以提升效果的技巧
+
+请用中文回复，语言要专业但易懂，适合健身学习者阅读。格式要清晰，使用小标题组织内容。
+"""
+    
+    system_prompt = "你是一位专业的健身教练，拥有丰富的运动生理学知识和教学经验。"
+    result = client.generate_text(system_prompt, prompt, max_tokens=1500)
+    
+    if result:
+        return {
+            'success': True,
+            'summary': result,
+            'exercise_name': exercise_name
+        }
+    
+    return _generate_fallback_video_summary(exercise_name, video_description, steps, tips)
+
+
+def _generate_fallback_video_summary(exercise_name, video_description='', steps='', tips=''):
+    summary = f"""
+## 🎬 {exercise_name} - 动作教学视频总结
+
+### 【动作概述】
+{exercise_name}是一个经典的力量训练动作，主要锻炼目标肌肉群。这个动作对于增强肌肉力量、改善身体形态、提升运动表现都有很好的效果。
+
+### 【准备阶段】
+1. 选择合适的重量：新手建议从轻重量开始，重点掌握正确的动作形式
+2. 调整姿势：确保身体处于稳定的起始位置
+3. 热身准备：在开始正式训练前，先做几组轻重量的热身组
+
+### 【动作阶段】
+
+#### 离心阶段（下放/伸展）
+- 控制速度：缓慢下放，感受目标肌肉的拉伸
+- 保持控制：不要让重量自由下落，全程保持肌肉张力
+- 注意幅度：下放至合适的位置，不要过度伸展造成关节压力
+
+#### 向心阶段（收缩/发力）
+- 集中发力：用目标肌肉的力量将重量推/拉起
+- 保持稳定：身体其他部位保持稳定，不要借力摆动
+- 顶峰收缩：在动作最高点暂停1-2秒，感受肌肉的收缩
+
+### 【常见错误】
+1. **借力摆动**：使用身体的摆动来完成动作，减少了目标肌肉的参与
+   - 解决方法：降低重量，专注于肌肉发力
+
+2. **动作幅度过大或过小**
+   - 解决方法：找到合适的动作范围，保证肌肉充分拉伸和收缩
+
+3. **呼吸不正确**
+   - 解决方法：发力时呼气，还原时吸气
+
+4. **核心不稳定**
+   - 解决方法：全程收紧核心，保持身体稳定
+
+### 【呼吸技巧】
+- **发力阶段**（向心收缩）：呼气
+- **还原阶段**（离心伸展）：吸气
+- **顶峰收缩**：短暂憋气或保持呼吸
+
+### 【进阶技巧】
+1. **递减组**：完成一组后，立即减轻重量继续做，增加肌肉刺激
+2. **超级组**：将两个针对不同肌肉群的动作组合在一起，提高训练效率
+3. **暂停训练**：在动作的关键位置暂停2-3秒，增加肌肉张力时间
+4. **离心强调**：放慢离心阶段的速度（3-4秒），增加肌肉微损伤促进生长
+
+---
+💡 **提示**：配置大模型API后，可以获得更详细、更个性化的动作分析总结！
+"""
+    
+    return {
+        'success': True,
+        'summary': summary,
+        'exercise_name': exercise_name,
+        'fallback': True
     }
