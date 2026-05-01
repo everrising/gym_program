@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身社区 - 健身助手</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background-color: #fafafa;
+        }
+        
+        .navbar-community {
+            background-color: #ffffff;
+            border-bottom: 1px solid #dbdbdb;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .community-container {
+            max-width: 935px;
+            margin: 0 auto;
+            padding-top: 24px;
+        }
+        
+        .story-row {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 16px 0;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            display: flex;
+            gap: 16px;
+            padding-left: 16px;
+        }
+        
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+            cursor: pointer;
+        }
+        
+        .story-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid #e1306c;
+            padding: 2px;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+        }
+        
+        .story-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .story-username {
+            font-size: 12px;
+            margin-top: 4px;
+            color: #262626;
+            text-align: center;
+            max-width: 70px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .post-card {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+        }
+        
+        .post-user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .post-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #efefef;
+        }
+        
+        .post-username {
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .post-images {
+            width: 100%;
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .post-image {
+            width: 100%;
+            max-height: 450px;
+            object-fit: contain;
+            background-color: #000;
+        }
+        
+        .post-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+        }
+        
+        .post-actions-left {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            font-size: 24px;
+            transition: transform 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .action-btn.liked {
+            color: #ed4956;
+        }
+        
+        .post-likes {
+            padding: 0 16px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .post-caption {
+            padding: 8px 16px;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .post-caption-username {
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        
+        .comment-input-section {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid #efefef;
+        }
+        
+        .comment-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            resize: none;
+        }
+        
+        .comment-submit-btn {
+            background: none;
+            border: none;
+            color: #0095f6;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .comment-submit-btn:disabled {
+            color: #b2dffc;
+            cursor: default;
+        }
+        
+        .sidebar {
+            position: sticky;
+            top: 80px;
+        }
+        
+        .current-user-card {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .current-user-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #efefef;
+            margin-right: 12px;
+        }
+        
+        .current-user-info {
+            flex: 1;
+        }
+        
+        .current-user-username {
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .current-user-display-name {
+            font-size: 14px;
+            color: #8e8e8e;
+        }
+        
+        .suggestions-section {
+            margin-bottom: 24px;
+        }
+        
+        .suggestions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .suggestions-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8e8e8e;
+        }
+        
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .suggestion-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #efefef;
+            margin-right: 12px;
+        }
+        
+        .suggestion-info {
+            flex: 1;
+        }
+        
+        .suggestion-username {
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .follow-btn {
+            background: none;
+            border: none;
+            color: #0095f6;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .follow-btn.following {
+            color: #262626;
+        }
+        
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .auth-modal {
+            max-width: 400px;
+        }
+        
+        .auth-card {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            padding: 40px 40px 20px;
+            margin-bottom: 10px;
+        }
+        
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .auth-input {
+            width: 100%;
+            padding: 9px 0 7px 8px;
+            background-color: #fafafa;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        
+        .auth-input:focus {
+            outline: none;
+            border-color: #a8a8a8;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 7px 16px;
+            background-color: #0095f6;
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        
+        .auth-btn:hover {
+            background-color: #1877f2;
+        }
+        
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background-color: #dbdbdb;
+        }
+        
+        .divider-text {
+            margin: 0 18px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #8e8e8e;
+        }
+        
+        .auth-switch-card {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            padding: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .auth-switch-link {
+            color: #0095f6;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .create-post-modal {
+            width: 90%;
+            max-width: 700px;
+        }
+        
+        .create-post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #dbdbdb;
+        }
+        
+        .create-post-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .create-post-close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .create-post-body {
+            display: flex;
+            min-height: 400px;
+        }
+        
+        .create-post-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #dbdbdb;
+            padding: 20px;
+        }
+        
+        .create-post-upload-area {
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .create-post-upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .create-post-upload-text {
+            font-size: 22px;
+            font-weight: 300;
+            margin-bottom: 16px;
+        }
+        
+        .create-post-upload-btn {
+            background-color: #0095f6;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .create-post-preview {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+        
+        .create-post-right {
+            width: 350px;
+            padding: 16px;
+        }
+        
+        .create-post-caption-input {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            resize: none;
+            min-height: 200px;
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 30px 20px;
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #efefef;
+            margin-right: 100px;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-username {
+            font-size: 28px;
+            font-weight: 300;
+            margin-right: 20px;
+        }
+        
+        .profile-edit-btn {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 6px 16px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .profile-stat {
+            font-size: 16px;
+        }
+        
+        .profile-stat-number {
+            font-weight: 600;
+        }
+        
+        .profile-posts-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 0 0 8px 8px;
+            border-top: none;
+            padding: 4px;
+        }
+        
+        .profile-post-item {
+            position: relative;
+            aspect-ratio: 1;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .profile-post-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-post-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .profile-post-item:hover .profile-post-overlay {
+            opacity: 1;
+        }
+        
+        .profile-post-stat {
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .search-bar {
+            position: relative;
+            max-width: 268px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 8px 16px 8px 40px;
+            background-color: #efefef;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8e8e8e;
+        }
+        
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-height: 362px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+        
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        
+        .search-result-item:hover {
+            background-color: #fafafa;
+        }
+        
+        .search-result-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #efefef;
+            margin-right: 12px;
+        }
+        
+        .search-result-info {
+            flex: 1;
+        }
+        
+        .search-result-username {
+            font-weight: 600;
+            font-size: 14px;
+            color: #262626;
+        }
+        
+        .search-result-display-name {
+            font-size: 14px;
+            color: #8e8e8e;
+        }
+        
+        .no-content {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8e8e8e;
+        }
+        
+        .no-content-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .no-content-text {
+            font-size: 28px;
+            font-weight: 300;
+            margin-bottom: 8px;
+        }
+        
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .toast {
+            background-color: #ffffff;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out;
+            max-width: 300px;
+        }
+        
+        .toast.success {
+            border-left: 4px solid #28a745;
+        }
+        
+        .toast.error {
+            border-left: 4px solid #dc3545;
+        }
+        
+        .toast.info {
+            border-left: 4px solid #17a2b8;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .comments-section {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .comment-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .comment-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #efefef;
+            flex-shrink: 0;
+        }
+        
+        .comment-content {
+            font-size: 14px;
+            flex: 1;
+        }
+        
+        .comment-username {
+            font-weight: 600;
+            margin-right: 4px;
+        }
+        
+        .comment-time {
+            font-size: 12px;
+            color: #8e8e8e;
+            margin-left: 4px;
+        }
+        
+        .post-time {
+            padding: 8px 16px 16px;
+            font-size: 12px;
+            color: #8e8e8e;
+            text-transform: uppercase;
+        }
+        
+        .view-comments-link {
+            font-size: 14px;
+            color: #8e8e8e;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+        
+        @media (max-width: 991px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-avatar {
+                margin-right: 0;
+                margin-bottom: 20px;
+            }
+            
+            .profile-username-row {
+                justify-content: center;
+            }
+            
+            .profile-stats {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .community-container {
+                padding-top: 16px;
+            }
+            
+            .story-row {
+                margin-bottom: 16px;
+            }
+            
+            .post-card {
+                margin-bottom: 16px;
+            }
+            
+            .navbar-community .search-bar {
+                display: none;
+            }
+            
+            .profile-posts-grid {
+                gap: 2px;
+            }
+            
+            .create-post-body {
+                flex-direction: column;
+            }
+            
+            .create-post-left {
+                border-right: none;
+                border-bottom: 1px solid #dbdbdb;
+            }
+            
+            .create-post-right {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-community">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <a class="navbar-brand" href="#" style="font-weight: bold; font-size: 24px; background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                    💪 FitnessGram
+                </a>
+                
+                <div class="search-bar d-none d-md-block" id="search-bar">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" class="search-input" id="search-input" placeholder="搜索">
+                    <div class="search-results" id="search-results"></div>
+                </div>
+                
+                <div class="d-flex align-items-center gap-4">
+                    <a href="#" class="text-dark" id="nav-home" title="首页">
+                        <i class="bi bi-house-fill" style="font-size: 24px;"></i>
+                    </a>
+                    <a href="#" class="text-dark" id="nav-create-post" title="新建帖子">
+                        <i class="bi bi-plus-square" style="font-size: 24px;"></i>
+                    </a>
+                    <a href="#" class="text-dark" id="nav-explore" title="发现">
+                        <i class="bi bi-compass" style="font-size: 24px;"></i>
+                    </a>
+                    <a href="#" class="text-dark position-relative" id="nav-notifications" title="通知">
+                        <i class="bi bi-heart" style="font-size: 24px;"></i>
+                    </a>
+                    <a href="#" class="text-dark" id="nav-profile" title="个人主页">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd" alt="Profile" class="post-avatar" id="nav-avatar">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="auth-modal-container" style="display: none;"></div>
+    <div id="create-post-modal-container" style="display: none;"></div>
+    <div id="post-detail-modal-container" style="display: none;"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <div class="container community-container">
+        <div class="row">
+            <div class="col-lg-8" id="main-content">
+            </div>
+            
+            <div class="col-lg-4 d-none d-lg-block">
+                <div class="sidebar" id="sidebar">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        let currentUser = null;
+        let currentView = 'feed';
+        let currentProfileUsername = null;
+        let selectedImages = [];
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+        
+        function initApp() {
+            checkAuthStatus();
+            initEventListeners();
+        }
+        
+        function checkAuthStatus() {
+            fetch('/api/community/me')
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    }
+                    return null;
+                })
+                .then(user => {
+                    if (user) {
+                        currentUser = user;
+                        updateNavAvatar(user);
+                        renderFeed();
+                    } else {
+                        renderAuthModal('login');
+                    }
+                })
+                .catch(() => {
+                    renderAuthModal('login');
+                });
+        }
+        
+        function updateNavAvatar(user) {
+            const navAvatar = document.getElementById('nav-avatar');
+            if (user.avatar) {
+                navAvatar.src = user.avatar;
+            }
+        }
+        
+        function initEventListeners() {
+            document.getElementById('nav-home').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (currentUser) {
+                    currentView = 'feed';
+                    renderFeed();
+                }
+            });
+            
+            document.getElementById('nav-create-post').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (currentUser) {
+                    renderCreatePostModal();
+                } else {
+                    renderAuthModal('login');
+                }
+            });
+            
+            document.getElementById('nav-explore').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (currentUser) {
+                    currentView = 'explore';
+                    renderExplore();
+                }
+            });
+            
+            document.getElementById('nav-profile').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (currentUser) {
+                    currentView = 'profile';
+                    currentProfileUsername = currentUser.username;
+                    renderProfile(currentUser.username);
+                } else {
+                    renderAuthModal('login');
+                }
+            });
+            
+            const searchInput = document.getElementById('search-input');
+            const searchResults = document.getElementById('search-results');
+            
+            searchInput.addEventListener('focus', function() {
+                if (this.value.length > 0) {
+                    performSearch(this.value);
+                }
+            });
+            
+            searchInput.addEventListener('input', function() {
+                if (this.value.length > 0) {
+                    performSearch(this.value);
+                } else {
+                    searchResults.style.display = 'none';
+                }
+            });
+            
+            searchInput.addEventListener('blur', function() {
+                setTimeout(() => {
+                    searchResults.style.display = 'none';
+                }, 200);
+            });
+        }
+        
+        function performSearch(query) {
+            const searchResults = document.getElementById('search-results');
+            
+            fetch(`/api/community/search/users?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.users && data.users.length > 0) {
+                        searchResults.innerHTML = data.users.map(user => `
+                            <div class="search-result-item" data-username="${user.username}">
+                                <img src="${user.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" alt="${user.display_name}" class="search-result-avatar">
+                                <div class="search-result-info">
+                                    <div class="search-result-username">${user.username}</div>
+                                    <div class="search-result-display-name">${user.display_name || user.username}</div>
+                                </div>
+                            </div>
+                        `).join('');
+                        
+                        searchResults.querySelectorAll('.search-result-item').forEach(item => {
+                            item.addEventListener('click', function() {
+                                const username = this.dataset.username;
+                                currentView = 'profile';
+                                currentProfileUsername = username;
+                                renderProfile(username);
+                                searchResults.style.display = 'none';
+                                document.getElementById('search-input').value = '';
+                            });
+                        });
+                        
+                        searchResults.style.display = 'block';
+                    } else {
+                        searchResults.innerHTML = '<div class="p-3 text-center text-muted">未找到用户</div>';
+                        searchResults.style.display = 'block';
+                    }
+                });
+        }
+        
+        function renderAuthModal(mode) {
+            const container = document.getElementById('auth-modal-container');
+            
+            container.innerHTML = `
+                <div class="modal-backdrop" id="auth-backdrop">
+                    <div class="auth-modal">
+                        <div class="auth-card">
+                            <div class="auth-logo">💪 FitnessGram</div>
+                            ${mode === 'register' ? `
+                                <div class="auth-subtitle">注册以分享健身心得</div>
+                                <form id="register-form">
+                                    <input type="email" class="auth-input" id="reg-email" placeholder="邮箱（可选）">
+                                    <input type="text" class="auth-input" id="reg-username" placeholder="用户名" required>
+                                    <input type="password" class="auth-input" id="reg-password" placeholder="密码" required>
+                                    <button type="submit" class="auth-btn">注册</button>
+                                </form>
+                            ` : `
+                                <form id="login-form">
+                                    <input type="text" class="auth-input" id="login-username" placeholder="用户名" required>
+                                    <input type="password" class="auth-input" id="login-password" placeholder="密码" required>
+                                    <button type="submit" class="auth-btn">登录</button>
+                                </form>
+                            `}
+                            <div class="auth-divider">
+                                <div class="divider-line"></div>
+                                <div class="divider-text">或</div>
+                                <div class="divider-line"></div>
+                            </div>
+                            <div class="text-center">
+                                <button class="btn btn-link" id="demo-login-btn" style="text-decoration: none; font-weight: 600;">
+                                    体验演示模式
+                                </button>
+                            </div>
+                        </div>
+                        <div class="auth-switch-card">
+                            ${mode === 'register' ? `
+                                已有账号？<span class="auth-switch-link" id="switch-to-login">登录</span>
+                            ` : `
+                                没有账号？<span class="auth-switch-link" id="switch-to-register">注册</span>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.style.display = 'block';
+            
+            document.getElementById('switch-to-login')?.addEventListener('click', function() {
+                renderAuthModal('login');
+            });
+            
+            document.getElementById('switch-to-register')?.addEventListener('click', function() {
+                renderAuthModal('register');
+            });
+            
+            document.getElementById('demo-login-btn').addEventListener('click', function() {
+                createDemoUser();
+            });
+            
+            document.getElementById('login-form')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            document.getElementById('register-form')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+        }
+        
+        function createDemoUser() {
+            const demoUsername = 'demo_user_' + Date.now();
+            
+            fetch('/api/community/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: demoUsername,
+                    password: 'demo123456',
+                    email: demoUsername + '@demo.com'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.user) {
+                    currentUser = data.user;
+                    updateNavAvatar(data.user);
+                    document.getElementById('auth-modal-container').style.display = 'none';
+                    renderFeed();
+                    showToast('已创建演示账号：' + demoUsername + '，密码：demo123456', 'success');
+                } else {
+                    showToast(data.error || '创建失败', 'error');
+                }
+            })
+            .catch(() => {
+                showToast('网络错误，请重试', 'error');
+            });
+        }
+        
+        function handleLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            fetch('/api/community/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.user) {
+                    currentUser = data.user;
+                    updateNavAvatar(data.user);
+                    document.getElementById('auth-modal-container').style.display = 'none';
+                    renderFeed();
+                    showToast('登录成功！', 'success');
+                } else {
+                    showToast(data.error || '登录失败', 'error');
+                }
+            })
+            .catch(() => {
+                showToast('网络错误，请重试', 'error');
+            });
+        }
+        
+        function handleRegister() {
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            
+            if (username.length < 3) {
+                showToast('用户名至少3个字符', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showToast('密码至少6个字符', 'error');
+                return;
+            }
+            
+            fetch('/api/community/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.user) {
+                    currentUser = data.user;
+                    updateNavAvatar(data.user);
+                    document.getElementById('auth-modal-container').style.display = 'none';
+                    renderFeed();
+                    showToast('注册成功！', 'success');
+                } else {
+                    showToast(data.error || '注册失败', 'error');
+                }
+            })
+            .catch(() => {
+                showToast('网络错误，请重试', 'error');
+            });
+        }
+        
+        function renderFeed() {
+            const mainContent = document.getElementById('main-content');
+            const sidebar = document.getElementById('sidebar');
+            
+            renderSidebar();
+            
+            mainContent.innerHTML = `
+                <div class="story-row">
+                    <div class="story-item" onclick="renderCreatePostModal()">
+                        <div class="story-avatar" style="background: #efefef; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-plus-lg" style="font-size: 24px;"></i>
+                        </div>
+                        <div class="story-username">新建</div>
+                    </div>
+                </div>
+                
+                <div id="posts-container">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2 text-muted">加载帖子中...</p>
+                    </div>
+                </div>
+            `;
+            
+            loadPosts();
+        }
+        
+        function renderSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            
+            if (!currentUser) {
+                sidebar.innerHTML = '';
+                return;
+            }
+            
+            sidebar.innerHTML = `
+                <div class="current-user-card">
+                    <img src="${currentUser.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                         class="current-user-avatar">
+                    <div class="current-user-info">
+                        <div class="current-user-username">${currentUser.username}</div>
+                        <div class="current-user-display-name">${currentUser.display_name || currentUser.username}</div>
+                    </div>
+                </div>
+                
+                <div class="suggestions-section">
+                    <div class="suggestions-header">
+                        <span class="suggestions-title">为你推荐</span>
+                        <button class="see-all-btn">查看全部</button>
+                    </div>
+                    <div id="suggestions-container">
+                        <div class="text-center py-2 text-muted">
+                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <a href="/">返回首页</a> · 
+                    <a href="#">关于</a> · 
+                    <a href="#">帮助</a>
+                </div>
+                <div class="copyright">© 2024 FitnessGram</div>
+            `;
+            
+            loadSuggestions();
+        }
+        
+        function loadSuggestions() {
+            fetch('/api/community/posts?page=1&per_page=10')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('suggestions-container');
+                    const authors = new Set();
+                    const uniqueSuggestions = [];
+                    
+                    if (data.posts && data.posts.length > 0) {
+                        data.posts.forEach(post => {
+                            if (post.author && post.author.id !== currentUser.id && !authors.has(post.author.id)) {
+                                authors.add(post.author.id);
+                                uniqueSuggestions.push(post.author);
+                            }
+                        });
+                    }
+                    
+                    if (uniqueSuggestions.length > 0) {
+                        container.innerHTML = uniqueSuggestions.slice(0, 5).map(user => `
+                            <div class="suggestion-item">
+                                <img src="${user.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                                     class="suggestion-avatar">
+                                <div class="suggestion-info">
+                                    <div class="suggestion-username">${user.username}</div>
+                                    <div class="suggestion-followed">推荐用户</div>
+                                </div>
+                                <button class="follow-btn" onclick="toggleFollow('${user.username}')">关注</button>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<div class="text-center text-muted py-2">暂无推荐</div>';
+                    }
+                });
+        }
+        
+        function toggleFollow(username) {
+            if (!currentUser) {
+                renderAuthModal('login');
+                return;
+            }
+            
+            fetch(`/api/community/users/${username}/follow`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                showToast(data.message || '操作成功', 'success');
+                if (currentView === 'profile' && currentProfileUsername === username) {
+                    renderProfile(username);
+                }
+                loadSuggestions();
+            })
+            .catch(() => {
+                showToast('操作失败', 'error');
+            });
+        }
+        
+        function loadPosts() {
+            fetch('/api/community/posts?page=1&per_page=20')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('posts-container');
+                    
+                    if (data.posts && data.posts.length > 0) {
+                        container.innerHTML = data.posts.map(post => renderPostCard(post)).join('');
+                    } else {
+                        container.innerHTML = `
+                            <div class="no-content">
+                                <div class="no-content-icon"><i class="bi bi-images"></i></div>
+                                <div class="no-content-text">暂无帖子</div>
+                                <div class="no-content-subtext">快来分享你的健身心得吧！</div>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('posts-container').innerHTML = `
+                        <div class="alert alert-danger text-center">
+                            加载失败，请稍后重试
+                        </div>
+                    `;
+                });
+        }
+        
+        function renderPostCard(post) {
+            const isLiked = post.is_liked;
+            
+            return `
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-user-info">
+                            <img src="${post.author?.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                                 class="post-avatar"
+                                 onclick="renderProfile('${post.author?.username}')">
+                            <div>
+                                <div class="post-username" onclick="renderProfile('${post.author?.username}')" style="cursor: pointer;">
+                                    ${post.author?.display_name || post.author?.username || '用户'}
+                                </div>
+                            </div>
+                        </div>
+                        <button class="post-more-btn"><i class="bi bi-three-dots"></i></button>
+                    </div>
+                    
+                    ${post.images && post.images.length > 0 ? `
+                        <div class="post-images">
+                            <img src="${post.images[0].image_url}" class="post-image" alt="Post image">
+                        </div>
+                    ` : ''}
+                    
+                    <div class="post-actions">
+                        <div class="post-actions-left">
+                            <button class="action-btn ${isLiked ? 'liked' : ''}" 
+                                    onclick="togglePostLike(${post.id}, this)">
+                                <i class="${isLiked ? 'bi bi-heart-fill' : 'bi bi-heart'}"></i>
+                            </button>
+                            <button class="action-btn" onclick="renderPostDetail(${post.id})">
+                                <i class="bi bi-chat"></i>
+                            </button>
+                            <button class="action-btn">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        </div>
+                        <button class="action-btn">
+                            <i class="bi bi-bookmark"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="post-likes" id="likes-count-${post.id}">
+                        ${post.likes_count} 次赞
+                    </div>
+                    
+                    <div class="post-caption">
+                        <span class="post-caption-username">${post.author?.username || '用户'}</span>
+                        ${post.content || ''}
+                    </div>
+                    
+                    ${post.comments_count > 0 ? `
+                        <div class="view-comments-link px-3" onclick="renderPostDetail(${post.id})">
+                            查看全部 ${post.comments_count} 条评论
+                        </div>
+                    ` : ''}
+                    
+                    <div class="post-time">
+                        ${formatTime(post.created_at)}
+                    </div>
+                    
+                    <div class="comment-input-section">
+                        <input type="text" class="comment-input" placeholder="添加评论..." 
+                               id="comment-input-${post.id}"
+                               onkeypress="handleCommentKeyPress(event, ${post.id})">
+                        <button class="comment-submit-btn" id="comment-submit-${post.id}" 
+                                onclick="submitComment(${post.id})" disabled>发布</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function handleCommentKeyPress(event, postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const submitBtn = document.getElementById(`comment-submit-${postId}`);
+            
+            submitBtn.disabled = !input.value.trim();
+            
+            if (event.key === 'Enter' && input.value.trim()) {
+                submitComment(postId);
+            }
+        }
+        
+        function submitComment(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const content = input.value.trim();
+            
+            if (!content) return;
+            
+            fetch(`/api/community/posts/${postId}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    content: content
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.comment) {
+                    input.value = '';
+                    showToast('评论成功！', 'success');
+                    if (currentView === 'feed') {
+                        loadPosts();
+                    }
+                } else {
+                    showToast(data.error || '评论失败', 'error');
+                }
+            });
+        }
+        
+        function togglePostLike(postId, btn) {
+            const isLiked = btn.classList.contains('liked');
+            const method = isLiked ? 'DELETE' : 'POST';
+            
+            fetch(`/api/community/posts/${postId}/like`, {
+                method: method
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (isLiked) {
+                    btn.classList.remove('liked');
+                    btn.innerHTML = '<i class="bi bi-heart"></i>';
+                } else {
+                    btn.classList.add('liked');
+                    btn.innerHTML = '<i class="bi bi-heart-fill"></i>';
+                }
+                
+                const likesCountEl = document.getElementById(`likes-count-${postId}`);
+                if (likesCountEl) {
+                    const currentCount = parseInt(likesCountEl.textContent);
+                    likesCountEl.textContent = (isLiked ? currentCount - 1 : currentCount + 1) + ' 次赞';
+                }
+            });
+        }
+        
+        function renderPostDetail(postId) {
+            const container = document.getElementById('post-detail-modal-container');
+            
+            container.innerHTML = `
+                <div class="modal-backdrop" onclick="closePostDetailModal(event)">
+                    <div class="modal-dialog modal-lg" style="max-width: 935px;" onclick="event.stopPropagation()">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">帖子详情</h5>
+                                <button type="button" class="btn-close" onclick="closePostDetailModal()"></button>
+                            </div>
+                            <div class="modal-body p-0" id="post-detail-body">
+                                <div class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.style.display = 'block';
+            
+            loadPostDetail(postId);
+        }
+        
+        function closePostDetailModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('post-detail-modal-container').style.display = 'none';
+        }
+        
+        function loadPostDetail(postId) {
+            Promise.all([
+                fetch(`/api/community/posts/${postId}`).then(r => r.json()),
+                fetch(`/api/community/posts/${postId}/comments?per_page=20`).then(r => r.json())
+            ]).then(([postData, commentsData]) => {
+                if (postData.error) {
+                    document.getElementById('post-detail-body').innerHTML = `
+                        <div class="alert alert-danger m-3">${postData.error}</div>
+                    `;
+                    return;
+                }
+                
+                const post = postData;
+                const comments = commentsData.comments || [];
+                
+                document.getElementById('post-detail-body').innerHTML = `
+                    <div class="row g-0">
+                        <div class="col-md-6">
+                            <div style="background-color: #000; display: flex; align-items: center; justify-content: center; min-height: 400px;">
+                                ${post.images && post.images.length > 0 ? `
+                                    <img src="${post.images[0].image_url}" style="max-width: 100%; max-height: 600px;">
+                                ` : `
+                                    <div class="text-white">
+                                        <i class="bi bi-card-text" style="font-size: 64px;"></i>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                        <div class="col-md-6" style="display: flex; flex-direction: column;">
+                            <div class="p-3 border-bottom">
+                                <div class="d-flex align-items-center">
+                                    <img src="${post.author?.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                                         class="post-avatar me-2">
+                                    <div class="flex-grow-1">
+                                        <strong>${post.author?.display_name || post.author?.username}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex-grow-1 p-3 overflow-auto comments-section">
+                                <div class="mb-3">
+                                    <span class="fw-bold">${post.author?.username}</span>
+                                    ${post.content || ''}
+                                </div>
+                                
+                                ${comments.length > 0 ? comments.map(comment => `
+                                    <div class="comment-item">
+                                        <img src="${comment.author?.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                                             class="comment-avatar">
+                                        <div class="comment-content">
+                                            <span class="comment-username">${comment.author?.username}</span>
+                                            ${comment.content}
+                                            <div>
+                                                <span class="comment-time">${formatTime(comment.created_at)}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('') : '<div class="text-muted text-center py-3">暂无评论</div>'}
+                            </div>
+                            
+                            <div class="border-top">
+                                <div class="p-3">
+                                    <div class="d-flex gap-3 mb-2">
+                                        <button class="action-btn ${post.is_liked ? 'liked' : ''}" 
+                                                onclick="toggleDetailPostLike(${post.id}, this)">
+                                            <i class="${post.is_liked ? 'bi bi-heart-fill' : 'bi bi-heart'}"></i>
+                                        </button>
+                                        <button class="action-btn"><i class="bi bi-chat"></i></button>
+                                        <button class="action-btn"><i class="bi bi-send"></i></button>
+                                    </div>
+                                    <div class="fw-bold mb-1" id="detail-likes-count-${post.id}">
+                                        ${post.likes_count} 次赞
+                                    </div>
+                                    <div class="text-muted" style="font-size: 12px;">
+                                        ${formatTime(post.created_at)}
+                                    </div>
+                                </div>
+                                
+                                <div class="comment-input-section border-top">
+                                    <input type="text" class="comment-input" placeholder="添加评论..." 
+                                           id="detail-comment-input-${post.id}"
+                                           onkeypress="handleDetailCommentKeyPress(event, ${post.id})">
+                                    <button class="comment-submit-btn" id="detail-comment-submit-${post.id}" 
+                                            onclick="submitDetailComment(${post.id})" disabled>发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        function handleDetailCommentKeyPress(event, postId) {
+            const input = document.getElementById(`detail-comment-input-${postId}`);
+            const submitBtn = document.getElementById(`detail-comment-submit-${postId}`);
+            
+            submitBtn.disabled = !input.value.trim();
+            
+            if (event.key === 'Enter' && input.value.trim()) {
+                submitDetailComment(postId);
+            }
+        }
+        
+        function submitDetailComment(postId) {
+            const input = document.getElementById(`detail-comment-input-${postId}`);
+            const content = input.value.trim();
+            
+            if (!content) return;
+            
+            fetch(`/api/community/posts/${postId}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    content: content
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.comment) {
+                    input.value = '';
+                    showToast('评论成功！', 'success');
+                    loadPostDetail(postId);
+                } else {
+                    showToast(data.error || '评论失败', 'error');
+                }
+            });
+        }
+        
+        function toggleDetailPostLike(postId, btn) {
+            const isLiked = btn.classList.contains('liked');
+            const method = isLiked ? 'DELETE' : 'POST';
+            
+            fetch(`/api/community/posts/${postId}/like`, {
+                method: method
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (isLiked) {
+                    btn.classList.remove('liked');
+                    btn.innerHTML = '<i class="bi bi-heart"></i>';
+                } else {
+                    btn.classList.add('liked');
+                    btn.innerHTML = '<i class="bi bi-heart-fill"></i>';
+                }
+                
+                const likesCountEl = document.getElementById(`detail-likes-count-${postId}`);
+                if (likesCountEl) {
+                    const currentCount = parseInt(likesCountEl.textContent);
+                    likesCountEl.textContent = (isLiked ? currentCount - 1 : currentCount + 1) + ' 次赞';
+                }
+            });
+        }
+        
+        function renderCreatePostModal() {
+            const container = document.getElementById('create-post-modal-container');
+            selectedImages = [];
+            
+            container.innerHTML = `
+                <div class="modal-backdrop" onclick="closeCreatePostModal(event)">
+                    <div class="create-post-modal" onclick="event.stopPropagation()">
+                        <div class="bg-white rounded">
+                            <div class="create-post-header">
+                                <button class="create-post-close-btn" onclick="closeCreatePostModal()">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                                <span class="create-post-title">创建新帖子</span>
+                                <button class="btn btn-primary btn-sm" id="share-btn" onclick="submitPost()" disabled>
+                                    分享
+                                </button>
+                            </div>
+                            <div class="create-post-body">
+                                <div class="create-post-left" id="upload-area">
+                                    <div class="create-post-upload-area" id="upload-content">
+                                        <div class="create-post-upload-icon">
+                                            <i class="bi bi-image"></i>
+                                        </div>
+                                        <div class="create-post-upload-text">上传照片</div>
+                                        <button class="create-post-upload-btn" onclick="document.getElementById('post-images-input').click()">
+                                            从电脑选择
+                                        </button>
+                                        <input type="file" id="post-images-input" accept="image/*" multiple style="display: none;">
+                                    </div>
+                                </div>
+                                <div class="create-post-right">
+                                    <div class="create-post-user-header mb-3">
+                                        <img src="${currentUser?.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                                             class="post-avatar me-2">
+                                        <span class="fw-bold">${currentUser?.username || '用户'}</span>
+                                    </div>
+                                    <textarea class="create-post-caption-input" id="post-caption-input" 
+                                              placeholder="写下你的想法..."
+                                              oninput="updateShareButton()"></textarea>
+                                    <div class="create-post-char-count" id="char-count">0/2200</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.style.display = 'block';
+            
+            document.getElementById('post-images-input').addEventListener('change', handleImageSelect);
+        }
+        
+        function closeCreatePostModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('create-post-modal-container').style.display = 'none';
+        }
+        
+        function handleImageSelect(event) {
+            const files = event.target.files;
+            if (files && files.length > 0) {
+                selectedImages = Array.from(files);
+                renderImagePreview();
+            }
+        }
+        
+        function renderImagePreview() {
+            const uploadContent = document.getElementById('upload-content');
+            const shareBtn = document.getElementById('share-btn');
+            
+            if (selectedImages.length > 0) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadContent.innerHTML = `
+                        <img src="${e.target.result}" class="create-post-preview" alt="Preview">
+                    `;
+                };
+                reader.readAsDataURL(selectedImages[0]);
+            }
+            
+            updateShareButton();
+        }
+        
+        function updateShareButton() {
+            const caption = document.getElementById('post-caption-input')?.value || '';
+            const shareBtn = document.getElementById('share-btn');
+            
+            if (shareBtn) {
+                shareBtn.disabled = !caption.trim() && selectedImages.length === 0;
+            }
+            
+            const charCount = document.getElementById('char-count');
+            if (charCount) {
+                charCount.textContent = `${caption.length}/2200`;
+            }
+        }
+        
+        function submitPost() {
+            const caption = document.getElementById('post-caption-input')?.value || '';
+            
+            if (!caption.trim() && selectedImages.length === 0) {
+                showToast('请输入内容或上传图片', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('content', caption);
+            
+            selectedImages.forEach((file, index) => {
+                formData.append('images', file);
+            });
+            
+            fetch('/api/community/posts', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.post) {
+                    closeCreatePostModal();
+                    showToast('发帖成功！', 'success');
+                    if (currentView === 'feed') {
+                        loadPosts();
+                    } else if (currentView === 'profile' && currentProfileUsername === currentUser.username) {
+                        renderProfile(currentUser.username);
+                    }
+                } else {
+                    showToast(data.error || '发帖失败', 'error');
+                }
+            })
+            .catch(() => {
+                showToast('网络错误，请重试', 'error');
+            });
+        }
+        
+        function renderExplore() {
+            const mainContent = document.getElementById('main-content');
+            
+            mainContent.innerHTML = `
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">🔥 热门帖子</h5>
+                    </div>
+                    <div class="card-body" id="trending-container">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">📝 发现更多</h5>
+                    </div>
+                    <div class="card-body" id="explore-posts-container">
+                        <div class="text-center py-3">
+                            <div class="spinner-border text-primary" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            loadTrending();
+            loadExplorePosts();
+        }
+        
+        function loadTrending() {
+            fetch('/api/community/trending?days=7&limit=10')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('trending-container');
+                    
+                    if (data.trending_posts && data.trending_posts.length > 0) {
+                        container.innerHTML = data.trending_posts.slice(0, 5).map(post => `
+                            <div class="card mb-3" style="cursor: pointer;" onclick="renderPostDetail(${post.id})">
+                                <div class="row g-0">
+                                    ${post.images && post.images.length > 0 ? `
+                                        <div class="col-md-4">
+                                            <img src="${post.images[0].image_url}" class="img-fluid rounded-start" style="height: 100px; width: 100%; object-fit: cover;">
+                                        </div>
+                                    ` : ''}
+                                    <div class="col-md-8">
+                                        <div class="card-body py-2">
+                                            <h6 class="card-title mb-1">${post.author?.display_name || post.author?.username || '用户'}</h6>
+                                            <p class="card-text mb-1" style="font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${post.content}</p>
+                                            <small class="text-muted">
+                                                <i class="bi bi-heart"></i> ${post.likes_count}
+                                                <i class="bi bi-chat ms-2"></i> ${post.comments_count}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = `
+                            <div class="no-content" style="padding: 30px 20px;">
+                                <div class="no-content-icon">🔥</div>
+                                <div class="no-content-subtext">暂无热门帖子</div>
+                            </div>
+                        `;
+                    }
+                });
+        }
+        
+        function loadExplorePosts() {
+            fetch('/api/community/posts?page=1&per_page=12')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('explore-posts-container');
+                    
+                    if (data.posts && data.posts.length > 0) {
+                        container.innerHTML = `
+                            <div class="profile-posts-grid" style="border: none; padding: 0;">
+                                ${data.posts.map(post => `
+                                    <div class="profile-post-item" onclick="renderPostDetail(${post.id})">
+                                        ${post.images && post.images.length > 0 ? `
+                                            <img src="${post.images[0].image_url}" alt="Post" class="profile-post-img">
+                                        ` : `
+                                            <div class="profile-post-img" style="background-color: #efefef; display: flex; align-items: center; justify-content: center;">
+                                                <i class="bi bi-card-text" style="font-size: 48px; color: #ccc;"></i>
+                                            </div>
+                                        `}
+                                        <div class="profile-post-overlay">
+                                            <div class="profile-post-stat">
+                                                <i class="bi bi-heart-fill profile-post-stat-icon"></i>
+                                                ${post.likes_count}
+                                            </div>
+                                            <div class="profile-post-stat">
+                                                <i class="bi bi-chat-fill profile-post-stat-icon"></i>
+                                                ${post.comments_count}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                });
+        }
+        
+        function renderProfile(username) {
+            const mainContent = document.getElementById('main-content');
+            
+            mainContent.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">加载中...</p>
+                </div>
+            `;
+            
+            Promise.all([
+                fetch(`/api/community/users/${username}`).then(r => r.json()),
+                fetch(`/api/community/users/${username}/posts?per_page=20`).then(r => r.json())
+            ]).then(([userData, postsData]) => {
+                if (userData.error) {
+                    mainContent.innerHTML = `
+                        <div class="no-content">
+                            <div class="no-content-icon">👤</div>
+                            <div class="no-content-text">用户不存在</div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const isOwnProfile = currentUser && currentUser.username === username;
+                
+                mainContent.innerHTML = `
+                    <div class="profile-header">
+                        <img src="${userData.avatar || 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=fitness%20avatar%20simple%20minimal&image_size=square_hd'}" 
+                             alt="${userData.display_name}" class="profile-avatar">
+                        <div class="profile-info">
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="profile-username">${userData.username}</span>
+                                ${isOwnProfile ? `
+                                    <button class="profile-edit-btn ms-3">编辑资料</button>
+                                ` : `
+                                    <button class="profile-edit-btn follow-btn ms-3 ${userData.is_following ? 'following' : ''}" 
+                                            onclick="toggleFollow('${userData.username}')">
+                                        ${userData.is_following ? '已关注' : '关注'}
+                                    </button>
+                                `}
+                            </div>
+                            <div class="profile-stats mb-3">
+                                <div class="profile-stat">
+                                    <span class="profile-stat-number">${userData.posts_count || 0}</span> 帖子
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="profile-stat-number">${userData.followers_count || 0}</span> 粉丝
+                                </div>
+                                <div class="profile-stat">
+                                    <span class="profile-stat-number">${userData.following_count || 0}</span> 关注
+                                </div>
+                            </div>
+                            <div class="fw-bold">${userData.display_name || userData.username}</div>
+                            ${userData.bio ? `<div class="mt-1">${userData.bio}</div>` : ''}
+                        </div>
+                    </div>
+                    
+                    ${postsData.posts && postsData.posts.length > 0 ? `
+                        <div class="profile-posts-grid">
+                            ${postsData.posts.map(post => `
+                                <div class="profile-post-item" onclick="renderPostDetail(${post.id})">
+                                    ${post.images && post.images.length > 0 ? `
+                                        <img src="${post.images[0].image_url}" alt="Post" class="profile-post-img">
+                                    ` : `
+                                        <div class="profile-post-img" style="background-color: #efefef; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-card-text" style="font-size: 48px; color: #ccc;"></i>
+                                        </div>
+                                    `}
+                                    <div class="profile-post-overlay">
+                                        <div class="profile-post-stat">
+                                            <i class="bi bi-heart-fill profile-post-stat-icon"></i>
+                                            ${post.likes_count}
+                                        </div>
+                                        <div class="profile-post-stat">
+                                            <i class="bi bi-chat-fill profile-post-stat-icon"></i>
+                                            ${post.comments_count}
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `
+                        <div class="no-content">
+                            <div class="no-content-icon"><i class="bi bi-camera"></i></div>
+                            <div class="no-content-text">暂无帖子</div>
+                        </div>
+                    `}
+                `;
+            });
+        }
+        
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffSecs = Math.floor(diffMs / 1000);
+            const diffMins = Math.floor(diffSecs / 60);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+            
+            if (diffSecs < 60) {
+                return '刚刚';
+            } else if (diffMins < 60) {
+                return `${diffMins} 分钟前`;
+            } else if (diffHours < 24) {
+                return `${diffHours} 小时前`;
+            } else if (diffDays < 7) {
+                return `${diffDays} 天前`;
+            } else {
+                return date.toLocaleDateString('zh-CN');
+            }
+        }
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = 'bi-info-circle';
+            if (type === 'success') icon = 'bi-check-circle';
+            if (type === 'error') icon = 'bi-exclamation-circle';
+            
+            toast.innerHTML = `
+                <i class="bi ${icon}" style="font-size: 20px;"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
