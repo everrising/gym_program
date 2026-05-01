@@ -1,0 +1,196 @@
+<svg width="400" height="600" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" id="back-body-svg">
+    <defs>
+        <linearGradient id="skinGradientBack" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FFE4C4;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#FFDAB9;stop-opacity:1" />
+        </linearGradient>
+        <linearGradient id="muscleGradientBack" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#FF6B6B;stop-opacity:0.8" />
+            <stop offset="100%" style="stop-color:#EE5A5A;stop-opacity:0.8" />
+        </linearGradient>
+    </defs>
+    
+    <style>
+        .muscle-area {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .muscle-area:hover {
+            opacity: 0.9;
+            filter: brightness(1.1);
+        }
+        .muscle-label {
+            pointer-events: none;
+            font-weight: bold;
+            user-select: none;
+        }
+    </style>
+    
+    <ellipse cx="200" cy="80" rx="35" ry="40" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1"/>
+    
+    <path d="M 170 60 Q 180 40 200 35 Q 220 40 230 60" 
+          fill="none" stroke="#8B4513" stroke-width="3"/>
+    
+    <rect x="185" y="115" width="30" height="15" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1"/>
+    
+    <rect x="165" y="130" width="70" height="210" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1" rx="5"/>
+    
+    <rect x="130" y="160" width="15" height="120" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    <rect x="255" y="160" width="15" height="120" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    
+    <ellipse cx="137" cy="295" rx="12" ry="15" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1"/>
+    <ellipse cx="263" cy="295" rx="12" ry="15" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1"/>
+    
+    <rect x="165" y="340" width="35" height="160" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    <rect x="200" y="340" width="35" height="160" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1" rx="3"/>
+    
+    <ellipse cx="180" cy="560" rx="20" ry="10" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1"/>
+    <ellipse cx="220" cy="560" rx="20" ry="10" fill="url(#skinGradientBack)" stroke="#D4A574" stroke-width="1"/>
+    
+    <g id="muscle-trapezius" class="muscle-area" data-muscle-name="背阔肌">
+        <path d="M 150 130 Q 170 150 200 160 Q 230 150 250 130 L 240 150 Q 210 165 200 160 Q 190 165 160 150 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.65"/>
+        <text x="200" y="150" text-anchor="middle" font-size="8" fill="#fff" class="muscle-label">斜方肌</text>
+    </g>
+    
+    <g id="muscle-latissimus-dorsi-left" class="muscle-area" data-muscle-name="背阔肌">
+        <path d="M 160 180 Q 140 220 135 280 Q 145 260 155 220 Q 160 200 160 180 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.6"/>
+    </g>
+    
+    <g id="muscle-latissimus-dorsi-right" class="muscle-area" data-muscle-name="背阔肌">
+        <path d="M 240 180 Q 260 220 265 280 Q 255 260 245 220 Q 240 200 240 180 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.6"/>
+    </g>
+    
+    <g id="muscle-latissimus-dorsi-main" class="muscle-area" data-muscle-name="背阔肌">
+        <ellipse cx="200" cy="260" rx="35" ry="40" fill="url(#muscleGradientBack)" opacity="0.55"/>
+        <text x="200" y="263" text-anchor="middle" font-size="9" fill="#fff" class="muscle-label">背阔肌</text>
+    </g>
+    
+    <g id="muscle-erector-spinae" class="muscle-area" data-muscle-name="背阔肌">
+        <ellipse cx="185" cy="240" rx="8" ry="50" fill="url(#muscleGradientBack)" opacity="0.5"/>
+        <ellipse cx="215" cy="240" rx="8" ry="50" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-rhomboids" class="muscle-area" data-muscle-name="背阔肌">
+        <path d="M 165 190 L 200 210 L 235 190 L 200 200 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-deltoids-back-left" class="muscle-area" data-muscle-name="三角肌">
+        <ellipse cx="145" cy="145" rx="18" ry="15" fill="url(#muscleGradientBack)" opacity="0.65"/>
+        <text x="145" y="148" text-anchor="middle" font-size="8" fill="#fff" class="muscle-label">三角肌</text>
+    </g>
+    
+    <g id="muscle-deltoids-back-right" class="muscle-area" data-muscle-name="三角肌">
+        <ellipse cx="255" cy="145" rx="18" ry="15" fill="url(#muscleGradientBack)" opacity="0.65"/>
+        <text x="255" y="148" text-anchor="middle" font-size="8" fill="#fff" class="muscle-label">三角肌</text>
+    </g>
+    
+    <g id="muscle-triceps-left" class="muscle-area" data-muscle-name="肱三头肌">
+        <ellipse cx="130" cy="230" rx="12" ry="40" fill="url(#muscleGradientBack)" opacity="0.6"/>
+        <text x="130" y="233" text-anchor="middle" font-size="7" fill="#fff" class="muscle-label">肱三头肌</text>
+    </g>
+    
+    <g id="muscle-triceps-right" class="muscle-area" data-muscle-name="肱三头肌">
+        <ellipse cx="270" cy="230" rx="12" ry="40" fill="url(#muscleGradientBack)" opacity="0.6"/>
+        <text x="270" y="233" text-anchor="middle" font-size="7" fill="#fff" class="muscle-label">肱三头肌</text>
+    </g>
+    
+    <g id="muscle-gluteus-maximus-left" class="muscle-area" data-muscle-name="臀大肌">
+        <ellipse cx="180" cy="340" rx="20" ry="18" fill="url(#muscleGradientBack)" opacity="0.65"/>
+        <text x="180" y="343" text-anchor="middle" font-size="7" fill="#fff" class="muscle-label">臀大肌</text>
+    </g>
+    
+    <g id="muscle-gluteus-maximus-right" class="muscle-area" data-muscle-name="臀大肌">
+        <ellipse cx="220" cy="340" rx="20" ry="18" fill="url(#muscleGradientBack)" opacity="0.65"/>
+        <text x="220" y="343" text-anchor="middle" font-size="7" fill="#fff" class="muscle-label">臀大肌</text>
+    </g>
+    
+    <g id="muscle-gluteus-medius-left" class="muscle-area" data-muscle-name="臀大肌">
+        <ellipse cx="165" cy="325" rx="12" ry="10" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-gluteus-medius-right" class="muscle-area" data-muscle-name="臀大肌">
+        <ellipse cx="235" cy="325" rx="12" ry="10" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-hamstrings-left" class="muscle-area" data-muscle-name="腘绳肌">
+        <rect x="165" y="358" width="28" height="70" fill="url(#muscleGradientBack)" opacity="0.6" rx="5"/>
+        <rect x="167" y="428" width="26" height="50" fill="url(#muscleGradientBack)" opacity="0.6" rx="3"/>
+        <text x="179" y="420" text-anchor="middle" font-size="7" fill="#fff" class="muscle-label">腘绳肌</text>
+    </g>
+    
+    <g id="muscle-hamstrings-right" class="muscle-area" data-muscle-name="腘绳肌">
+        <rect x="207" y="358" width="28" height="70" fill="url(#muscleGradientBack)" opacity="0.6" rx="5"/>
+        <rect x="209" y="428" width="26" height="50" fill="url(#muscleGradientBack)" opacity="0.6" rx="3"/>
+        <text x="221" y="420" text-anchor="middle" font-size="7" fill="#fff" class="muscle-label">腘绳肌</text>
+    </g>
+    
+    <g id="muscle-biceps-femoris-left" class="muscle-area" data-muscle-name="腘绳肌">
+        <path d="M 168 360 Q 172 400 175 430 L 182 430 L 178 360 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-biceps-femoris-right" class="muscle-area" data-muscle-name="腘绳肌">
+        <path d="M 218 360 Q 222 400 225 430 L 232 430 L 228 360 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-calf-back-left" class="muscle-area" data-muscle-name="小腿肌">
+        <ellipse cx="178" cy="510" rx="12" ry="35" fill="url(#muscleGradientBack)" opacity="0.6"/>
+        <text x="178" y="513" text-anchor="middle" font-size="6" fill="#fff" class="muscle-label">小腿肌</text>
+    </g>
+    
+    <g id="muscle-calf-back-right" class="muscle-area" data-muscle-name="小腿肌">
+        <ellipse cx="222" cy="510" rx="12" ry="35" fill="url(#muscleGradientBack)" opacity="0.6"/>
+        <text x="222" y="513" text-anchor="middle" font-size="6" fill="#fff" class="muscle-label">小腿肌</text>
+    </g>
+    
+    <g id="muscle-gastrocnemius-left" class="muscle-area" data-muscle-name="小腿肌">
+        <path d="M 168 490 Q 172 505 175 520 Q 178 505 182 490 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.55"/>
+    </g>
+    
+    <g id="muscle-gastrocnemius-right" class="muscle-area" data-muscle-name="小腿肌">
+        <path d="M 218 490 Q 222 505 225 520 Q 228 505 232 490 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.55"/>
+    </g>
+    
+    <g id="muscle-soleus-left" class="muscle-area" data-muscle-name="小腿肌">
+        <ellipse cx="178" cy="530" rx="10" ry="20" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-soleus-right" class="muscle-area" data-muscle-name="小腿肌">
+        <ellipse cx="222" cy="530" rx="10" ry="20" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-infraspinatus-left" class="muscle-area" data-muscle-name="背阔肌">
+        <ellipse cx="155" cy="170" rx="12" ry="15" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-infraspinatus-right" class="muscle-area" data-muscle-name="背阔肌">
+        <ellipse cx="245" cy="170" rx="12" ry="15" fill="url(#muscleGradientBack)" opacity="0.5"/>
+    </g>
+    
+    <g id="muscle-teres-major-left" class="muscle-area" data-muscle-name="背阔肌">
+        <ellipse cx="150" cy="190" rx="8" ry="12" fill="url(#muscleGradientBack)" opacity="0.45"/>
+    </g>
+    
+    <g id="muscle-teres-major-right" class="muscle-area" data-muscle-name="背阔肌">
+        <ellipse cx="250" cy="190" rx="8" ry="12" fill="url(#muscleGradientBack)" opacity="0.45"/>
+    </g>
+    
+    <g id="muscle-levator-scapulae-left" class="muscle-area" data-muscle-name="背阔肌">
+        <path d="M 160 125 Q 155 140 150 155 L 158 155 Q 162 140 165 125 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.4"/>
+    </g>
+    
+    <g id="muscle-levator-scapulae-right" class="muscle-area" data-muscle-name="背阔肌">
+        <path d="M 240 125 Q 245 140 250 155 L 242 155 Q 238 140 235 125 Z" 
+              fill="url(#muscleGradientBack)" opacity="0.4"/>
+    </g>
+    
+    <text x="200" y="590" text-anchor="middle" font-size="10" fill="#666">后面视图 - 点击肌肉查看详情</text>
+</svg>
